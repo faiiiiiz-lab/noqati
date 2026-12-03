@@ -1,1 +1,244 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>قدراتي تصنع الفرق | مغامرة ثلاثية الأبعاد</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0c1722;color:#fff;font-family:Tahoma,Arial,sans-serif;overflow:hidden}
+#game{position:fixed;inset:0}canvas{display:block}
+#hud{position:fixed;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:14px}
+.top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.panel{background:#071827d9;border:1px solid #ffffff30;border-radius:16px;padding:10px 14px;backdrop-filter:blur(8px);box-shadow:0 8px 30px #0005}
+h1{font-size:18px;margin:0 0 5px;color:#ffe08a}.sub{font-size:12px;color:#d8e7f3}.stats{display:flex;gap:8px;flex-wrap:wrap}.stat{font-size:13px;white-space:nowrap}
+#message{position:fixed;top:76px;left:50%;transform:translateX(-50%);width:max-content;max-width:min(620px,90vw);text-align:center;font-size:14px;line-height:1.5;background:#061522f2;border:2px solid #f3c65b;padding:9px 16px;border-radius:16px;box-shadow:0 8px 28px #0008;min-height:0;z-index:4;pointer-events:none}
+.bottom{display:flex;justify-content:space-between;align-items:end;gap:12px}.controls{pointer-events:auto;display:grid;grid-template-columns:repeat(3,54px);grid-template-rows:repeat(2,50px);gap:5px;direction:ltr}
+button{border:1px solid #ffffff55;background:#102d43dd;color:white;border-radius:13px;font-size:21px;touch-action:none}
+.controls button:active{background:#bd8d2e}.empty{visibility:hidden}
+#action{position:fixed;bottom:118px;left:50%;transform:translateX(-50%);z-index:6;display:none;pointer-events:auto;background:#e7ad3c;color:#182633;border:2px solid #fff4d6;border-radius:16px;padding:12px 24px;font-size:16px;font-weight:bold;box-shadow:0 8px 25px #0008}#start{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(#071827b8,#071827e8);z-index:5;padding:20px}
+.startcard{max-width:430px;width:100%;background:#10283a;border:1px solid #ffffff30;border-radius:24px;padding:24px;text-align:center;box-shadow:0 25px 80px #0009}
+.startcard h2{color:#ffe08a;font-size:27px;margin:0 0 8px}.startcard p{line-height:1.8;color:#d5e3ed;font-size:14px}
+input{width:100%;padding:13px;border-radius:12px;border:1px solid #ffffff55;background:#071827;color:#fff;font-size:16px;margin:10px 0}
+#play{background:#c39235;color:#17202a;font-weight:bold;padding:13px 24px;width:100%;font-size:17px;border:0}
+@media(min-width:800px){.controls{grid-template-columns:repeat(3,60px);grid-template-rows:repeat(2,55px)}}
 
+.portal{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:18px;background:radial-gradient(circle at 50% 15%,#254b62 0,#102638 48%,#07131f 100%);overflow:auto}
+.portal-card{width:min(760px,100%);max-height:94vh;overflow:auto;background:linear-gradient(145deg,#17364b,#0d2233);border:1px solid #ffffff35;border-radius:24px;padding:clamp(18px,4vw,32px);box-shadow:0 24px 80px #0009;text-align:right}
+.portal-card h2{color:#ffdf8a;font-size:clamp(23px,4vw,32px);margin:0 0 10px}.portal-card h3{color:#9ed8e8;margin:14px 0 6px}.portal-card p,.portal-card li{color:#e0ebf1;line-height:1.85;font-size:15px}.portal-card .lead{font-size:17px;color:#fff}.portal-card input,.portal-card select{width:100%;padding:13px;border-radius:12px;border:1px solid #ffffff55;background:#071827;color:white;font-size:16px;margin:7px 0 14px}
+.portal-btn{background:#e5b34c;color:#152534;border:0;border-radius:13px;padding:13px 22px;font-weight:bold;font-size:16px;cursor:pointer;margin-top:12px;width:100%}.portal-btn.secondary{background:#31586e;color:white;border:1px solid #ffffff44}.portal-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:16px 0}.portal-tile{background:#ffffff0d;border:1px solid #ffffff24;border-radius:16px;padding:14px}.portal-tile b{color:#ffdf8a}.quiz-option{display:block;width:100%;text-align:right;padding:13px;margin:8px 0;border-radius:12px;background:#173d52;border:1px solid #ffffff35;color:#fff;font-size:15px;cursor:pointer}.quiz-option:active{background:#28637b}.progressline{height:7px;background:#ffffff22;border-radius:8px;overflow:hidden;margin:12px 0}.progressline span{display:block;height:100%;background:#e5b34c;width:0}
+#hud{display:none}
+
+.instruction-list{display:grid;gap:9px;margin:16px 0}.instruction-step{display:flex;gap:10px;align-items:flex-start;background:#ffffff0d;border:1px solid #ffffff24;border-radius:13px;padding:11px}.instruction-step strong{color:#ffdf8a;min-width:26px}.hint{background:#183f50;border-right:4px solid #e5b34c;padding:12px 14px;border-radius:10px;color:#f3f7f9;line-height:1.8;margin-top:12px}
+.certificate{background:#fffdf5;color:#1e3442;border:9px double #b58a3b;border-radius:8px;padding:28px 24px;text-align:center;position:relative;box-shadow:0 10px 30px #0004}.certificate h2{color:#173d52;font-size:clamp(25px,5vw,38px);margin:8px 0}.certificate .cert-kicker{color:#9b742e;font-weight:bold;letter-spacing:1px}.certificate .cert-name{font-size:clamp(24px,5vw,34px);font-weight:bold;color:#173d52;border-bottom:2px solid #c7a45d;display:inline-block;padding:8px 22px;margin:12px 0}.certificate .cert-points{display:inline-block;background:#f4e7c7;border:2px solid #c7a45d;border-radius:16px;padding:10px 28px;font-size:25px;font-weight:bold;color:#76551d;margin:12px}.certificate p{color:#344b58;line-height:1.9}.cert-footer{display:flex;justify-content:space-between;gap:12px;margin-top:25px;color:#526675;font-size:12px}
+@media print{body{background:#fff!important;overflow:visible!important}body *{visibility:hidden!important}#portal,#portalCard,.certificate,.certificate *{visibility:visible!important}#portal{position:absolute!important;inset:0!important;display:block!important;background:#fff!important;padding:0!important;overflow:visible!important}#portalCard{max-width:none!important;max-height:none!important;overflow:visible!important;background:#fff!important;border:0!important;box-shadow:none!important;padding:10mm!important}#portalCard>*:not(.certificate):not(#printCertificate){display:none!important}.certificate{box-shadow:none!important;min-height:175mm;display:flex;flex-direction:column;justify-content:center;page-break-inside:avoid}#printCertificate{display:none!important}}
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div id="hud">
+ <div class="top">
+  <div class="panel"><h1>قدراتي تصنع الفرق</h1><div class="sub">مغامرة المدرسة ثلاثية الأبعاد</div></div>
+  <div class="panel stats"><div class="stat">⭐ التقدم: <b id="score">0 / 5</b></div><div class="stat">🏅 النقاط: <b id="points">0</b></div><div class="stat">📍 المرحلة: <b id="stageLabel">تحدي الساحة</b></div></div>
+ </div>
+ <div id="message" class="panel">ناور حول الحواجز الصلبة واجمع النجوم الخمس لإكمال التحدي والحصول على نقطتين.</div>
+ <div class="bottom">
+  <div class="panel sub">التحكم: الأسهم أو WASD · الحواجز صلبة، التف حولها</div>
+  <div class="controls">
+   <button class="empty"></button><button data-key="ArrowUp">▲</button><button class="empty"></button>
+   <button data-key="ArrowLeft">◀</button><button data-key="ArrowDown">▼</button><button data-key="ArrowRight">▶</button>
+  </div>
+ </div>
+</div>
+<button id="action">ابدأ الفعالية</button>
+<div id="portal" class="portal"><div class="portal-card" id="portalCard"></div></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const root=document.getElementById('game'), msg=document.getElementById('message');
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0x9bc7df); scene.fog=new THREE.Fog(0x9bc7df,28,75);
+const camera=new THREE.PerspectiveCamera(43,innerWidth/innerHeight,.1,150);
+camera.position.set(12,19,22); camera.lookAt(0,0,0);
+const renderer=new THREE.WebGLRenderer({antialias:true}); renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap; renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.15; root.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xe5f4ff,0x68734b,2.0));
+const sun=new THREE.DirectionalLight(0xffedce,3.1);sun.position.set(-12,22,12);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-30;sun.shadow.camera.right=30;sun.shadow.camera.top=30;sun.shadow.camera.bottom=-30;scene.add(sun);
+function mat(color,rough=.85){return new THREE.MeshStandardMaterial({color,roughness:rough})}
+function box(w,h,d,x,y,z,color,opts={}){let m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(color));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m}
+function cyl(rt,rb,h,x,y,z,color){let m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,16),mat(color));m.position.set(x,y,z);m.castShadow=true;scene.add(m);return m}
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(90,90),mat(0x829b68));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+// tiled courtyard
+for(let x=-18;x<=18;x+=3)for(let z=-15;z<=15;z+=3){let tile=new THREE.Mesh(new THREE.BoxGeometry(2.94,.045,2.94),mat(((x+z)/3)%2===0?0xc8c6b9:0xbab9ad));tile.position.set(x,.025,z);tile.receiveShadow=true;scene.add(tile)}
+// school building
+box(19,7,3,-1,3.5,-14,0xe4d8bd);box(20,0.45,3.5,-1,7.15,-14,0x9d5837);
+for(let x=-8;x<=6;x+=3){box(1.35,2.0,.12,x,4.1,-12.42,0x31566d);box(1.48,.12,.2,x,5.15,-12.38,0xf1e5cf)}
+box(3.3,3.2,.3,1,1.6,-12.35,0x79513a);box(1.25,2.5,.12,1,1.3,-12.15,0x31566d);
+box(4,.25,1,-1,7.6,-14,0xeadfc9);
+// entrance ramp
+const ramp=new THREE.Mesh(new THREE.BoxGeometry(5,.22,5),mat(0xc9c6b9));ramp.position.set(1,.22,-8.8);ramp.rotation.x=-.12;ramp.receiveShadow=true;scene.add(ramp);
+for(let i=0;i<5;i++){box(.12,.55,.12,-1.5,.35,-10.5+i*.7,0x777b79);box(.12,.55,.12,3.5,.35,-10.5+i*.7,0x777b79)}
+// مسار مهيأ: منحدر عريض بدرابزين واضح بجانب الدرج
+const accessRamp=new THREE.Mesh(new THREE.BoxGeometry(3.2,.18,5.8),mat(0xd9c69b));accessRamp.position.set(5,.38,-9.2);accessRamp.rotation.x=-.17;accessRamp.receiveShadow=true;scene.add(accessRamp);for(const x of [3.45,6.55]){box(.1,.65,.1,x,.7,-9.2,0x687b80);box(.1,.65,.1,x,.7,-11.5,0x687b80);box(.1,.1,4.7,x,1.0,-10.35,0x687b80)}
+// منصة رفع كهربائية بجوار المدخل
+box(2.5,.18,2.5,-4,.28,-9.8,0x4e8795);for(const x of [-5.15,-2.85])box(.09,.85,.09,x,.7,-9.8,0x52666b);box(2.4,.08,.08,-4,1.1,-9.8,0x52666b)
+// trees and planters
+for(const [x,z] of [[-12,-9],[-12,4],[12,-8],[12,5],[-7,11],[8,12]]){box(2,.6,2,x,.3,z,0x9c9b83);cyl(.22,.32,2.2,x,1.5,z,0x765239);let crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.45,1),mat(0x3f784b));crown.position.set(x,3,z);crown.castShadow=true;scene.add(crown)}
+// benches
+for(const [x,z] of [[-7,1],[7,2]]){box(2,.18,.65,x,.75,z,0x875536);for(let dx of [-.75,.75])box(.12,.7,.12,x+dx,.4,z,0x444c50)}
+// sports court
+box(11,.06,7,9,.08,10,0x527d9a);for(let x=4;x<=14;x+=10)box(.08,.08,7,x,.15,10,0xf4f1dc);box(11,.08,.08,9,.15,10,0xf4f1dc);
+// طالب على كرسي متحرك كهربائي
+const player=new THREE.Group();scene.add(player);
+// المقعد والظهر
+const seat=new THREE.Mesh(new THREE.BoxGeometry(.82,.18,.78),mat(0x176b8a));seat.position.set(0,.82,0);seat.castShadow=true;player.add(seat);
+const back=new THREE.Mesh(new THREE.BoxGeometry(.78,.9,.16),mat(0x176b8a));back.position.set(0,1.25,.32);back.castShadow=true;player.add(back);
+const body=new THREE.Mesh(new THREE.CylinderGeometry(.31,.38,.62,16),mat(0xf1f0e9));body.position.set(0,1.25,-.02);body.castShadow=true;player.add(body);
+const head=new THREE.Mesh(new THREE.SphereGeometry(.31,20,16),mat(0xb8794d));head.position.set(0,1.78,-.08);head.castShadow=true;player.add(head);
+const cap=new THREE.Mesh(new THREE.SphereGeometry(.32,20,10,0,Math.PI*2,0,Math.PI/2),mat(0xffffff));cap.position.set(0,1.94,-.08);player.add(cap);
+const scarf=new THREE.Mesh(new THREE.TorusGeometry(.27,.075,8,20),mat(0xffffff));scarf.rotation.x=Math.PI/2;scarf.position.set(0,1.58,-.08);player.add(scarf);
+// مسندا الذراع والقدمان على مسند أمامي
+for(const x of [-.43,.43]){const arm=new THREE.Mesh(new THREE.CylinderGeometry(.07,.09,.48,10),mat(0xf1f0e9));arm.position.set(x,1.12,-.05);arm.rotation.z=x*.55;player.add(arm);box(.12,.12,.5,x,.9,.02,0x243c49);}
+box(.62,.12,.28,0,.38,-.55,0x344b58);
+// العجلات الكبيرة مع الإطارات والحواف
+for(const x of [-.62,.62]){
+ const tire=new THREE.Mesh(new THREE.TorusGeometry(.48,.095,12,28),mat(0x202a31));tire.position.set(x,.55,.12);tire.rotation.y=Math.PI/2; tire.castShadow=true;player.add(tire);
+ const hub=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,.12,16),mat(0x9bb5c0));hub.rotation.z=Math.PI/2;hub.position.set(x,.55,.12);player.add(hub);
+ const rim=new THREE.Mesh(new THREE.TorusGeometry(.34,.025,8,24),mat(0xb8c7cd));rim.position.set(x*1.03,.55,.12);rim.rotation.y=Math.PI/2;player.add(rim);
+ for(let i=0;i<8;i++){const a=i*Math.PI/4;const spoke=box(.025,.025,.68,x,.55,.12,0xb8c7cd);spoke.position.set(x,.55,.12);spoke.rotation.set(0,0,a);spoke.scale.set(1,1,.92);}
+}
+for(const x of [-.34,.34]){const caster=new THREE.Mesh(new THREE.TorusGeometry(.16,.055,8,18),mat(0x27323a));caster.position.set(x,.19,-.42);caster.rotation.y=Math.PI/2;player.add(caster)}
+// عصا تحكم صغيرة للكرسي الكهربائي
+const joystick= new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.24,8),mat(0x222b32));joystick.position.set(.35,1.04,-.32);player.add(joystick);
+// حواجز مسار مهيأ: لا يمكن اختراقها بالكرسي، ولكل حاجز فتحة مرور واضحة أو منحدر وصول
+// الحاجز الأول: مسار متعرج بفتحة جانبية
+for(const [x,z,w] of [[-5.4,8.2,5.2],[-10.5,5.1,4.0]]){box(w,.95,.24,x,.48,z,0xd58a36);box(w,.12,.3,x,1.02,z,0xf0d29a)}
+// الحاجز الثاني: بوابة تدريبية بعرض مناسب للكرسي
+for(const [x,z,w] of [[5.0,7.2,3.8],[10.1,3.5,3.5]]){box(w,.95,.24,x,.48,z,0x287f91);box(w,.12,.3,x,1.02,z,0xb7e4e9)}
+// الحاجز الثالث قرب مبنى المدرسة، مع منحدر واضح يؤدي إلى المدخل
+box(7,.95,.24,-4,.48,-1.1,0xd58a36);box(7,.12,.3,-4,1.02,-1.1,0xf0d29a);
+// أرضية منحدر وصول عريض متصل مباشرة بالباب
+const approachRamp=new THREE.Mesh(new THREE.BoxGeometry(3.4,.16,6.2),mat(0xd9c69b));approachRamp.position.set(1,.25,-8.0);approachRamp.rotation.x=-.10;approachRamp.receiveShadow=true;scene.add(approachRamp);
+for(const x of [-.75,2.75]){box(.09,.68,.09,x,.62,-8,0x687b80);box(.09,.68,.09,x,.62,-10.6,0x687b80);box(.09,.1,5.2,x,.96,-9.3,0x687b80)}
+// collectible five-point stars
+function makeStar(color=0xffcf45){const sh=new THREE.Shape();for(let i=0;i<10;i++){const a=Math.PI/2+i*Math.PI/5,r=i%2===0?.72:.32,x=Math.cos(a)*r,y=Math.sin(a)*r;if(i===0)sh.moveTo(x,y);else sh.lineTo(x,y)}sh.closePath();const g=new THREE.ExtrudeGeometry(sh,{depth:.16,bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:.06,bevelThickness:.05});const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color,metalness:.35,roughness:.28,emissive:color,emissiveIntensity:.12}));m.rotation.x=-Math.PI/2;m.castShadow=true;return m}
+const stars=[];for(const [x,z] of [[-12,12],[-14,0],[0,12],[14,0],[4,-5]]){let s=makeStar();s.position.set(x,1.35,z);scene.add(s);stars.push(s)}
+// second stage: indoor school activity hall
+box(20,.25,18,0,-.05,-29,0xd8d0bd);box(20,6,1,0,3,-38,0xe8dfcc);box(1,6,18,-10,3,-29,0xe8dfcc);box(1,6,18,10,3,-29,0xe8dfcc);box(20,6,1,0,3,-20,0xe8dfcc);
+// سقف داخلي زجاجي شبه شفاف مع عوارض إنشائية وإنارة؛ يوضح أن اللاعب داخل صالة مغلقة
+const ceilingMat=new THREE.MeshStandardMaterial({color:0xdce8ed,roughness:.45,metalness:.12,transparent:true,opacity:.20,side:THREE.DoubleSide});
+const ceiling=new THREE.Mesh(new THREE.PlaneGeometry(20,18),ceilingMat);ceiling.rotation.x=Math.PI/2;ceiling.position.set(0,6.15,-29);scene.add(ceiling);
+for(const x of [-9,-4.5,0,4.5,9])box(.16,.18,18,x,5.95,-29,0x526b79);
+for(const z of [-36,-32,-28,-24,-22])box(20,.16,.16,0,5.95,z,0x526b79);
+// وحدات إضاءة سقفية
+for(const [x,z] of [[-6,-34],[0,-34],[6,-34],[-6,-24],[0,-24],[6,-24]]){box(1.6,.08,.42,x,5.82,z,0xfff0bd);const lamp=new THREE.PointLight(0xffe6b0,.7,9);lamp.position.set(x,5.45,z);scene.add(lamp)}
+box(5,.2,1,0,4.9,-37.35,0x9b5938);box(4,.2,.2,0,5.2,-37.35,0xf2e4c8);
+// منحدر داخلي ومنصة رفع صغيرة لتجاوز اختلاف المنسوب
+const hallRamp=new THREE.Mesh(new THREE.BoxGeometry(3,.16,4),mat(0xd9c69b));hallRamp.position.set(-7,.25,-30);hallRamp.rotation.x=-.14;scene.add(hallRamp);box(2.2,.18,2.2,7,.2,-35,0x4e8795);for(const x of [5.95,8.05])box(.08,.7,.08,x,.55,-35,0x52666b);
+// حواجز تدريبية مع فتحات ومسارات وصول واضحة
+for(const [x,z,w] of [[-3,-28,2.5],[3,-32,2.5]]){box(w,.75,.18,x,.38,z,0xd58a36);for(let dx=-w/2+.2;dx<w/2;dx+=.55)box(.12,.82,.2,x+dx,.4,z,0xf0d29a)}
+// تخطيط أرضية الصالة الرياضية وخطوط الملعب
+for(const [w,d,x,z] of [[15,.055,0,-29],[.055,12,0,-29],[5,.055,-5,-29],[5,.055,5,-29]])box(w,.025,d===.055?.035:.035,x,.105,z,0xf6f2df);
+const centerCircle=new THREE.Mesh(new THREE.TorusGeometry(2.0,.035,8,48),mat(0xf6f2df));centerCircle.rotation.x=Math.PI/2;centerCircle.position.set(0,.12,-29);scene.add(centerCircle);
+// مدرجات جلوس صغيرة للطلاب على جانب الصالة
+for(let row=0;row<3;row++){box(5,.35,.75,-7.2,.35+row*.38,-24.0-row*.82,0x657d8c);for(let j=0;j<4;j++)student(-9.0+j*1.15,-24.0-row*.82, [0x287aa0,0x3d8c62,0x9b5c83,0xb47a35][j],Math.PI)}
+// منصة إذاعة مدرسية واضحة مع ستارة خلفية ولوحة عنوان
+box(5,.2,.35,0,2.35,-37.0,0x8c503b);box(5,2.1,.12,0,3.3,-37.85,0x36576b);box(3.4,.55,.08,0,4.05,-37.72,0xf0d18a);
+// desks and safe route through the hall
+for(const [x,z] of [[-6,-25],[0,-26],[6,-25],[-6,-33],[6,-33]]){box(2,.22,1.1,x,.9,z,0x8b5b38);for(const dx of [-.8,.8])box(.12,.85,.12,x+dx,.42,z,0x4d5356)}
+// فعاليات حقيقية داخل المدرسة: سلة، إذاعة مدرسية، ومقصف
+function student(x,z,shirt=0x287aa0,turn=0){const g=new THREE.Group();scene.add(g);g.position.set(x,0,z);g.rotation.y=turn;const torso=new THREE.Mesh(new THREE.CylinderGeometry(.28,.34,.75,12),mat(shirt));torso.position.y=1.05;g.add(torso);const head=new THREE.Mesh(new THREE.SphereGeometry(.24,16,12),mat(0xb77b54));head.position.y=1.62;g.add(head);const ghutra=new THREE.Mesh(new THREE.SphereGeometry(.25,16,8,0,Math.PI*2,0,Math.PI/2),mat(0xf4f0e5));ghutra.position.y=1.77;g.add(ghutra);for(const dx of [-.13,.13]){const leg=new THREE.Mesh(new THREE.CylinderGeometry(.07,.08,.55,8),mat(0x283b4c));leg.position.set(dx,.35,0);g.add(leg)}return g}
+// نشاط 1: محطة كرة سلة مدرسية متكاملة مع لوحة خلفية وشبكة مرئية
+box(.18,3.4,.18,-7,1.7,-30,0x53636d);box(1.3,.12,.18,-7,3.25,-30,0xe9e9e9);box(.12,.9,.12,-7,2.8,-30,0xe9e9e9);box(1.55,1.05,.12,-7,3.25,-30.18,0xf0f3f5);
+const hoop=new THREE.Mesh(new THREE.TorusGeometry(.42,.055,8,24),mat(0xe45b36));hoop.position.set(-7,2.9,-29.72);scene.add(hoop);
+for(let i=0;i<8;i++){const a=i*Math.PI/4;const net=new THREE.Mesh(new THREE.CylinderGeometry(.42,.27,.48,8,1,true),new THREE.MeshStandardMaterial({color:0xf5f1df,wireframe:true}));net.position.set(-7,2.62,-29.72);scene.add(net);break;}const ball=new THREE.Mesh(new THREE.SphereGeometry(.25,18,14),mat(0xe87828));ball.position.set(-4.8,.38,-27.8);scene.add(ball);for(const [x,z] of [[-9,-28],[-9,-31],[-5,-32]])student(x,z,0x287aa0,Math.PI/2);
+// نشاط 2: ركن الإذاعة مع منصة ومكبرات صوت وميكروفون
+box(4,.35,1.5,0,.18,-35.8,0x76533d);box(.12,1.4,.12,-.7,.95,-35.5,0x343f48);const micStand=cyl(.035,.035,.85,-.7,1.45,-35.5,0x343b42);
+const mic=cyl(.09,.09,.28,-.7,1.9,-35.5,0x252a30);mic.rotation.z=Math.PI/2;
+for(const x of [-2.1,2.1]){box(.38,1.05,.35,x,1.0,-36.1,0x202b35);box(.22,.22,.08,x,1.0,-35.9,0x91b7c5)}student(1.25,-35.1,0x3d8c62,Math.PI);student(1.9,-34.7,0x287aa0,Math.PI);
+// نشاط 3: مقصف واضح مع واجهة خدمة وقائمة طعام وطاولة جلوس
+box(4,.9,1.2,7,.55,-29,0x9a603a);box(4,.12,1.25,7,1.05,-29,0xe7d4ad);box(3.8,1.1,.12,7,1.65,-29.55,0x477b83);
+box(2.0,.72,.08,7,2.65,-29.62,0x24495a);
+box(1.55,.12,.06,7,2.85,-29.55,0xf3d58c);
+box(2.5,.12,1.0,8.2,.8,-33.2,0x8b5b38);for(const x of [7.3,9.1])box(.12,.8,.12,x,.4,-33.2,0x4d5356);box(1.1,.7,.18,6,1.45,-29.4,0xf0c15c);box(.7,.7,.18,7.4,1.45,-29.4,0x7eaa75);student(5,-27.3,0x287aa0,Math.PI);student(8.8,-27.3,0x3d8c62,Math.PI);student(8.8,-31.2,0x9b5c83,Math.PI);
+const activities=[{x:-4.8,z:-27.8,name:'🏀 شارك في رمي الكرة',desc:'أطلقت الكرة باتجاه السلة، وأحرزت هدفًا! زملاؤك يصفقون ويشجعونك.'},{x:0,z:-34.3,name:'🎤 قدّم كلمة في الإذاعة',desc:'وقفت أمام الميكروفون وقدّمت كلمة صباحية، وصفّق لك زملاؤك بحرارة.'},{x:5,z:-27.3,name:'🥪 تسوّق في المقصف',desc:'اخترت وجبتك من المقصف، دفعت عند الكاونتر، ثم جلست مع زملائك.'}];let activityIndex=0;const actionBtn=document.getElementById('action');let nearActivity=-1;let ballShotStart=0;let ballShot=false;
+// لوحة إنجاز ختامية داخل القاعة
+box(2.8,1.8,.18,0,1.3,-37.7,0x1d6170);box(2.3,.12,.12,0,2.1,-37.55,0xf0c45d);
+// obstacle planters as solid boundaries
+const obstacles=[[-12,-9,2],[-12,4,2],[12,-8,2],[12,5,2],[-7,11,2],[8,12,2]];
+let px=0,pz=5,score=0,stage=1,points=0,active=false,keys={};player.position.set(px,0,pz);
+function setMessage(t){msg.textContent=t}
+function inRect(x,z,cx,cz,hw,hd){return Math.abs(x-cx)<hw+.48&&Math.abs(z-cz)<hd+.48}
+function blocked(x,z){
+ if(Math.abs(x)>17.2||z>14.6||z< -12.1)return true;
+ // واجهة المدرسة صلبة؛ الوصول للمدخل ليس جزءًا من هذه اللعبة.
+ if(z< -10.9)return true;
+ // أحواض الأشجار وأثاث الساحة.
+ if(obstacles.some(([ox,oz,r])=>Math.hypot(x-ox,z-oz)<r*.82+.48))return true;
+ // حواجز صلبة كاملة؛ لا يمكن عبورها أو المرور من خلالها، ويجب الالتفاف حول أطرافها.
+ const barriers=[
+  [-5.4,8.2,2.6,.48],[-10.5,5.1,2.0,.48],
+  [5.0,7.2,1.9,.48],[10.1,3.5,1.75,.48],
+  [-4.0,-1.1,3.5,.48]
+ ];
+ if(barriers.some(([cx,cz,hw,hd])=>Math.abs(x-cx)<hw+.52&&Math.abs(z-cz)<hd+.52))return true;
+ // حدود ممر المنحدر المؤدي للمبنى؛ لا يسمح بالدخول من خارج المسار.
+ if(z< -6.0&&z> -10.9&&Math.abs(x-1)>1.8)return true;
+ return false;
+}
+function enterStage2(){stage=2;score=0;px=0;pz=-22.5;player.position.set(px,0,pz);document.getElementById('stageLabel').textContent='فعاليات داخل المدرسة';document.getElementById('score').textContent='0 / 3';active=false;portalPage(`<h2>المرحلة الثانية: شارك زملاءك</h2><p class="lead">وصلت إلى الصالة الداخلية. أمامك ثلاث محطات، أكملها بالترتيب لتحصل على نقطتي الإنجاز.</p><div class="instruction-list"><div class="instruction-step"><strong>١</strong><div><b>كرة السلة</b><br>اقترب من علامة كرة السلة واضغط زر «شارك الآن» لتنفيذ الرمية.</div></div><div class="instruction-step"><strong>٢</strong><div><b>الإذاعة المدرسية</b><br>توجّه إلى منصة الإذاعة واضغط زر المشاركة لتقديم كلمتك.</div></div><div class="instruction-step"><strong>٣</strong><div><b>المقصف</b><br>اذهب إلى كاونتر المقصف واضغط زر المشاركة لشراء وجبتك والجلوس مع زملائك.</div></div></div><div class="hint">استخدم الأسهم أو أزرار الشاشة لتحريك الكرسي. عند الاقتراب من كل محطة سيظهر زر تنفيذ الفعالية.</div><button class="portal-btn" id="startStage2">ابدأ فعاليات الصالة</button>`);document.getElementById('startStage2').onclick=()=>{portal.style.display='none';hud.style.display='flex';active=true;setMessage('ابدأ بمحطة كرة السلة. اقترب من علامة النشاط حتى يظهر زر المشاركة.');};}
+function finishGame(){active=false;points=2;document.getElementById('points').textContent='2';document.getElementById('score').textContent='5 / 5';actionBtn.style.display='none';setMessage('🏆 أحسنت! جمعت النجوم الخمس وأكملت المهمة. حصلت على نقطتين.');showResult();}
+function move(dx,dz){
+ if(!active)return;
+ // افحص الحركة على محورين منفصلين حتى لا ينفذ الكرسي قطريًا عبر زاوية الحاجز.
+ const steps=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.045));
+ for(let i=0;i<steps;i++){
+  const sx=dx/steps,sz=dz/steps;
+  if(!blocked(px+sx,pz))px+=sx;
+  if(!blocked(px,pz+sz))pz+=sz;
+ }
+ player.position.set(px,0,pz);
+ // مقدمة الكرسي في النموذج باتجاه -Z؛ أضف نصف دورة ليواجه اتجاه الحركة الصحيح.
+ if(dx||dz)player.rotation.y=Math.atan2(dx,dz)+Math.PI;
+}
+function collect(){
+ if(stage!==1||!active)return;
+ stars.forEach(s=>{
+  if(s.visible&&s.position.distanceTo(player.position.clone().add(new THREE.Vector3(0,1,0)))<1.45){
+   s.visible=false;score++;
+   document.getElementById('score').textContent=score+' / 5';
+   setMessage(score<5?`أحسنت! جمعت ${score} من 5 نجوم. واصل المناورة حول الحواجز الصلبة للوصول إلى النجوم المتبقية.`:'رائع! جمعت النجوم الخمس وأكملت التحدي بنجاح.');
+   if(score===5){points=2;document.getElementById('points').textContent='2';finishGame();}
+  }
+ });
+}
+function checkActivity(){if(stage!==2||!active)return;nearActivity=-1;for(let i=activityIndex;i<activities.length;i++){const a=activities[i];if(Math.hypot(px-a.x,pz-a.z)<2.35){nearActivity=i;break;}}if(nearActivity>=0){actionBtn.style.display='block';actionBtn.textContent=activities[nearActivity].name+' – شارك الآن';}else{actionBtn.style.display='none';}}
+function doActivity(){if(nearActivity!==activityIndex||stage!==2||!active)return;const a=activities[activityIndex];if(activityIndex===0){ball.position.set(-4.8,.55,-27.8);ballShot=true;ballShotStart=performance.now();setMessage('🏀 '+a.desc+' 👏👏');}else if(activityIndex===1){setMessage('🎤 '+a.desc+' 👏👏👏');}else{setMessage('🥪 '+a.desc+' 📸');}activityIndex++;score=activityIndex;document.getElementById('score').textContent=score+' / 3';actionBtn.style.display='none';nearActivity=-1;if(score===3){points=2;document.getElementById('points').textContent='2';setMessage('رائع! أكملت الفعاليات الثلاث مع زملائك. حصلت على نقطتين. توجّه إلى لوحة الإنجاز لإتمام المهمة!');}}
+actionBtn.addEventListener('click',doActivity);
+// بوابة التجربة: تسجيل الطالب ← محتوى توعوي ← اختبار قصير ← بدء التحدي
+const portal=document.getElementById('portal'), portalCard=document.getElementById('portalCard');
+const hud=document.getElementById('hud');let studentName='',studentClass='';
+function portalPage(html){portal.style.display='grid';portalCard.innerHTML=html;hud.style.display='none';actionBtn.style.display='none';active=false;}
+function showRegistration(){portalPage(`<h2>قدراتي تصنع الفرق</h2><p class="lead">رحلة تفاعلية نتعلم فيها أن الاختلاف لا يمنع المشاركة، وأن تهيئة المكان تصنع الفرص للجميع.</p><label>اسم الطالب</label><input id="studentName" maxlength="50" placeholder="اكتب اسمك الثلاثي"><label>الفصل</label><select id="studentClass" required><option value="">اختر الفصل</option><option>الصف الرابع</option><option>الصف الخامس ألف</option><option>الصف الخامس باء</option><option>الصف السادس</option><option>الصف الأول متوسط ألف</option><option>الصف الأول متوسط باء</option><option>الصف الثاني متوسط ألف</option><option>الصف الثاني متوسط باء</option><option>الصف الثالث متوسط ألف</option><option>الصف الثالث متوسط باء</option></select><button class="portal-btn" id="registerNext">متابعة</button><p style="font-size:12px;color:#b7cbd6">أدخل اسمك واختر فصلك لتبدأ التجربة.</p>`);document.getElementById('registerNext').onclick=()=>{studentName=document.getElementById('studentName').value.trim();studentClass=document.getElementById('studentClass').value;if(!studentName||!studentClass){alert('فضلاً اكتب اسم الطالب واختر الفصل.');return;}showAwareness(0);};}
+const awareness=[
+{icon:'🌍',title:'ما اليوم العالمي للأشخاص ذوي الإعاقة؟',body:'يُصادف اليوم العالمي للأشخاص ذوي الإعاقة 3 ديسمبر من كل عام. ويهدف إلى تعزيز الوعي بحقوق الأشخاص ذوي الإعاقة، واحترام كرامتهم، ودعم مشاركتهم الكاملة في المجتمع.',tip:'الفكرة الأساسية: الحقوق والفرص والمشاركة للجميع.'},
+{icon:'♿',title:'ما المقصود بالإعاقة؟',body:'قد تكون الإعاقة حركية أو سمعية أو بصرية أو ذهنية أو نمائية أو غير ذلك. وتختلف احتياجات الأشخاص؛ لذلك من المهم إزالة العوائق وتوفير وسائل الدعم المناسبة.',tip:'الإعاقة لا تعني العجز عن التعلم أو الإبداع أو النجاح.'},
+{icon:'🇸🇦',title:'جهود المملكة العربية السعودية',body:'تعمل المملكة على تعزيز حقوق الأشخاص ذوي الإعاقة وتمكينهم، من خلال الأنظمة والبرامج والخدمات، ودعم التعليم الدامج والتأهيل والرعاية، وتحسين إمكانية الوصول في المرافق والنقل والخدمات الرقمية، وتعزيز فرص العمل والمشاركة المجتمعية.',tip:'تهيئة المنحدرات والمصاعد والممرات الواضحة مثال عملي على إمكانية الوصول.'}
+];
+function showAwareness(i){const a=awareness[i];portalPage(`<div style="font-size:34px">${a.icon}</div><h2>${a.title}</h2><div class="progressline"><span style="width:${(i+1)/3*100}%"></span></div><p class="lead">${a.body}</p><div class="portal-tile"><b>تذكّر</b><p>${a.tip}</p></div><button class="portal-btn" id="awNext">${i===2?'انتقل إلى الاختبار':'التالي'}</button>`);document.getElementById('awNext').onclick=()=>i<2?showAwareness(i+1):showQuiz(0,0);}
+const quiz=[
+{q:'متى يُصادف اليوم العالمي للأشخاص ذوي الإعاقة؟',opts:['3 ديسمبر','23 سبتمبر','5 أكتوبر'],correct:0,why:'يُصادف اليوم العالمي للأشخاص ذوي الإعاقة 3 ديسمبر من كل عام.'},
+{q:'ما أفضل طريقة لمساعدة مستخدم الكرسي المتحرك في المدرسة؟',opts:['إغلاق الممرات','توفير منحدر وممر واسع وآمن','وضع العوائق أمامه'],correct:1,why:'المنحدرات والممرات الواسعة تتيح الوصول باستقلالية وأمان.'},
+{q:'كيف نشارك زميلنا من ذوي الإعاقة؟',opts:['نستبعده من الأنشطة','نتحدث عنه دون سؤاله','ندعوه للمشاركة ونوفر التهيئة اللازمة'],correct:2,why:'المشاركة والاحترام وإزالة العوائق مسؤولية الجميع.'}
+];
+function showQuiz(i,correctCount){if(i>=quiz.length){portalPage(`<h2>أحسنت يا ${studentName}!</h2><p class="lead">أنهيت ركن المعرفة وأجبت إجابات صحيحة عن ${correctCount} من 3.</p><div class="portal-tile"><b>استعد للتحدي</b><p>ستقود كرسيًا متحركًا كهربائيًا في ساحة مليئة بالحواجز الصلبة. ناور حولها واجمع النجوم الخمس، وعند جمعها تنتهي المهمة وتحصل على نقطتين.</p></div><button class="portal-btn" id="launchGame">ابدأ اللعبة</button>`);document.getElementById('launchGame').onclick=startGame;return;}const q=quiz[i];portalPage(`<h2>اختبر معلوماتك</h2><div class="progressline"><span style="width:${i/3*100}%"></span></div><p class="lead">السؤال ${i+1} من 3: ${q.q}</p>${q.opts.map((o,n)=>`<button class="quiz-option" data-answer="${n}">${o}</button>`).join('')}`);portalCard.querySelectorAll('[data-answer]').forEach(btn=>btn.onclick=()=>{const ok=Number(btn.dataset.answer)===q.correct;portalPage(`<h2>${ok?'إجابة صحيحة! ✓':'حاول أن تتذكر المعلومة'}</h2><p class="lead">${q.why}</p><button class="portal-btn" id="quizNext">متابعة</button>`);document.getElementById('quizNext').onclick=()=>showQuiz(i+1,correctCount+(ok?1:0));});}
+function startGame(){stage=1;score=0;points=0;activityIndex=0;stars.forEach(s=>s.visible=true);px=0;pz=5;player.position.set(px,0,pz);player.rotation.y=0;document.getElementById('score').textContent='0 / 5';document.getElementById('points').textContent='0';document.getElementById('stageLabel').textContent='تحدي الساحة';portalPage(`<h2>المرحلة الأولى: تحدي المسار المهيأ</h2><p class="lead">يا ${studentName}، مهمتك أن تجمع النجوم الخمس المنتشرة في ساحة المدرسة، مع المناورة حول الحواجز الصلبة دون اختراقها.</p><div class="instruction-list"><div class="instruction-step"><strong>١</strong><div>حرّك الكرسي باستخدام الأسهم أو أزرار الاتجاهات أسفل الشاشة.</div></div><div class="instruction-step"><strong>٢</strong><div>التف حول الحواجز من الفتحات الآمنة، ولا تحاول المرور خلالها.</div></div><div class="instruction-step"><strong>٣</strong><div>اجمع النجوم الخمس الموزعة في الساحة، وتجاوز الحواجز الصلبة بالالتفاف حولها.</div></div></div><div class="hint">الهدف: ⭐ اجمع ٥ نجوم. الحواجز صلبة ولا يمكن للكرسي اختراقها؛ ابحث عن طريق آمن حول كل حاجز.</div><button class="portal-btn" id="beginStage1">ابدأ التحدي</button>`);document.getElementById('beginStage1').onclick=()=>{portal.style.display='none';hud.style.display='flex';active=true;setMessage(`مرحبًا ${studentName}! اجمع النجوم الخمس. لا يمكن اختراق الحواجز؛ التف حولها للوصول إلى النجوم.`);};}
+function showResult(){portalPage(`<div style="min-height:62vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px 12px"><div style="font-size:clamp(58px,12vw,88px);margin-bottom:10px">🏆</div><div style="color:#ffdf8a;font-weight:bold;letter-spacing:.5px">قدراتي تصنع الفرق</div><h2 style="font-size:clamp(30px,6vw,46px);margin:12px 0">أحسنت يا ${escapeHtml(studentName)}!</h2><p class="lead" style="font-size:clamp(19px,4vw,25px);line-height:1.9">لقد حصلت على <b style="color:#ffdf8a">نقطتين</b><br>واجتزت المسابقة بنجاح.</p><p style="color:#d6e5ed">شكرًا لمشاركتك وإصرارك؛ قدراتك تصنع الفرق.</p><div style="font-size:30px;margin-top:8px">⭐ ⭐</div></div><button class="portal-btn secondary" id="playAgain">العودة للبداية</button>`);document.getElementById('playAgain').onclick=showRegistration;}
+function escapeHtml(value){return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[c]));}
+showRegistration();
+function tick(){requestAnimationFrame(tick);let t=performance.now()*.001;
+ if(ballShot){const u=Math.min(1,(performance.now()-ballShotStart)/1100);ball.position.set(-4.8+( -7+4.8)*u,.55+2.7*4*u*(1-u),-27.8+(-29.4+27.8)*u);if(u>=1){ballShot=false;ball.position.set(-7,.42,-29.4)}}
+ stars.forEach((s,i)=>{if(s.visible){s.rotation.z+=.025;s.position.y=1.35+Math.sin(t*2+i)*.18}});if(active){let dx=0,dz=0;if(keys.ArrowUp||keys.w)dz-=.105;if(keys.ArrowDown||keys.s)dz+=.105;if(keys.ArrowLeft||keys.a)dx-=.105;if(keys.ArrowRight||keys.d)dx+=.105;if(dx||dz){move(dx,dz);collect()}}const camZ=stage===1?pz+17:pz+12;const camX=stage===1?px+12:px+10;camera.position.x+=(camX-camera.position.x)*.035;camera.position.y+=((stage===1?19:16)-camera.position.y)*.035;camera.position.z+=(camZ-camera.position.z)*.035;camera.lookAt(px,stage===1?0:1.0,pz-1);renderer.render(scene,camera)}
+tick();
+addEventListener('keydown',e=>{keys[e.key]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault()});
+addEventListener('keyup',e=>keys[e.key]=false);
+document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});
+// واجهة التسجيل والتوعية والاختبار تُدار قبل بدء اللعب
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script>
+</body></html>
