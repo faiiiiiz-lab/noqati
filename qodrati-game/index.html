@@ -9,7 +9,12 @@
 #hud{position:fixed;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:14px}
 .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.panel{background:#071827d9;border:1px solid #ffffff30;border-radius:16px;padding:10px 14px;backdrop-filter:blur(8px);box-shadow:0 8px 30px #0005}
 h1{font-size:18px;margin:0 0 5px;color:#ffe08a}.sub{font-size:12px;color:#d8e7f3}.stats{display:flex;gap:8px;flex-wrap:wrap}.stat{font-size:13px;white-space:nowrap}
-#message{position:fixed;top:76px;left:50%;transform:translateX(-50%);width:max-content;max-width:min(620px,90vw);text-align:center;font-size:14px;line-height:1.5;background:#061522f2;border:2px solid #f3c65b;padding:9px 16px;border-radius:16px;box-shadow:0 8px 28px #0008;min-height:0;z-index:4;pointer-events:none}
+#message{position:fixed;top:auto;bottom:164px;left:50%;transform:translateX(-50%);width:max-content;max-width:min(620px,88vw);text-align:center;font-size:14px;line-height:1.5;background:#061522f2;border:2px solid #f3c65b;padding:9px 16px;border-radius:16px;box-shadow:0 8px 28px #0008;min-height:0;z-index:3;pointer-events:none;user-select:none;-webkit-user-select:none}
+/* منع تحديد النص أو إظهار قائمة النسخ عند لمس أزرار الحركة */
+.controls,.controls *{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+.controls button{cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent}
+.controls button:focus{outline:none}
+@media(max-width:520px){#message{bottom:164px;font-size:12px;padding:8px 11px;max-width:86vw}.bottom>.panel{max-width:42vw;font-size:11px}.controls{grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,48px)}}
 .bottom{display:flex;justify-content:space-between;align-items:end;gap:12px}.controls{pointer-events:auto;display:grid;grid-template-columns:repeat(3,54px);grid-template-rows:repeat(2,50px);gap:5px;direction:ltr}
 button{border:1px solid #ffffff55;background:#102d43dd;color:white;border-radius:13px;font-size:21px;touch-action:none}
 .controls button:active{background:#bd8d2e}.empty{visibility:hidden}
@@ -42,8 +47,8 @@ input{width:100%;padding:13px;border-radius:12px;border:1px solid #ffffff55;back
  <div class="bottom">
   <div class="panel sub">التحكم: الأسهم أو WASD · الحواجز صلبة، التف حولها</div>
   <div class="controls">
-   <button class="empty"></button><button data-key="ArrowUp">▲</button><button class="empty"></button>
-   <button data-key="ArrowLeft">◀</button><button data-key="ArrowDown">▼</button><button data-key="ArrowRight">▶</button>
+   <button type="button" class="empty" tabindex="-1"></button><button type="button" data-key="ArrowUp" aria-label="تحرك للأمام">▲</button><button type="button" class="empty" tabindex="-1"></button>
+   <button type="button" data-key="ArrowLeft" aria-label="تحرك لليسار">◀</button><button type="button" data-key="ArrowDown" aria-label="تحرك للخلف">▼</button><button type="button" data-key="ArrowRight" aria-label="تحرك لليمين">▶</button>
   </div>
  </div>
 </div>
@@ -214,7 +219,7 @@ actionBtn.addEventListener('click',doActivity);
 const portal=document.getElementById('portal'), portalCard=document.getElementById('portalCard');
 const hud=document.getElementById('hud');let studentName='',studentClass='';
 function portalPage(html){portal.style.display='grid';portalCard.innerHTML=html;hud.style.display='none';actionBtn.style.display='none';active=false;}
-function showRegistration(){portalPage(`<h2>قدراتي تصنع الفرق</h2><p class="lead">رحلة تفاعلية نتعلم فيها أن الاختلاف لا يمنع المشاركة، وأن تهيئة المكان تصنع الفرص للجميع.</p><label>اسم الطالب</label><input id="studentName" maxlength="50" placeholder="اكتب اسمك الثلاثي"><label>الفصل</label><select id="studentClass" required><option value="">اختر الفصل</option><option>الصف الرابع</option><option>الصف الخامس ألف</option><option>الصف الخامس باء</option><option>الصف السادس</option><option>الصف الأول متوسط ألف</option><option>الصف الأول متوسط باء</option><option>الصف الثاني متوسط ألف</option><option>الصف الثاني متوسط باء</option><option>الصف الثالث متوسط ألف</option><option>الصف الثالث متوسط باء</option></select><button class="portal-btn" id="registerNext">متابعة</button><p style="font-size:12px;color:#b7cbd6">أدخل اسمك واختر فصلك لتبدأ التجربة.</p>`);document.getElementById('registerNext').onclick=()=>{studentName=document.getElementById('studentName').value.trim();studentClass=document.getElementById('studentClass').value;if(!studentName||!studentClass){alert('فضلاً اكتب اسم الطالب واختر الفصل.');return;}showAwareness(0);};}
+function showRegistration(){portalPage(`<h2>قدراتي تصنع الفرق</h2><p class="lead">رحلة تفاعلية نتعلم فيها أن الاختلاف لا يمنع المشاركة، وأن تهيئة المكان تصنع الفرص للجميع.</p><label>اسم الطالب</label><input id="studentName" maxlength="50" placeholder="اكتب اسمك الثلاثي"><label>الفصل</label><select id="studentClass" required><option value="">اختر الفصل</option><option>الصف الرابع</option><option>الصف الخامس (أ)</option><option>الصف الخامس (ب)</option><option>الصف السادس</option><option>الصف الأول متوسط (أ)</option><option>الصف الأول متوسط (ب)</option><option>الصف الثاني متوسط (أ)</option><option>الصف الثاني متوسط (ب)</option><option>الصف الثالث متوسط (أ)</option><option>الصف الثالث متوسط (ب)</option></select><button class="portal-btn" id="registerNext">متابعة</button><p style="font-size:12px;color:#b7cbd6">أدخل اسمك واختر فصلك لتبدأ التجربة.</p>`);document.getElementById('registerNext').onclick=()=>{studentName=document.getElementById('studentName').value.trim();studentClass=document.getElementById('studentClass').value;if(!studentName||!studentClass){alert('فضلاً اكتب اسم الطالب واختر الفصل.');return;}showAwareness(0);};}
 const awareness=[
 {icon:'🌍',title:'ما اليوم العالمي للأشخاص ذوي الإعاقة؟',body:'يُصادف اليوم العالمي للأشخاص ذوي الإعاقة 3 ديسمبر من كل عام. ويهدف إلى تعزيز الوعي بحقوق الأشخاص ذوي الإعاقة، واحترام كرامتهم، ودعم مشاركتهم الكاملة في المجتمع.',tip:'الفكرة الأساسية: الحقوق والفرص والمشاركة للجميع.'},
 {icon:'♿',title:'ما المقصود بالإعاقة؟',body:'قد تكون الإعاقة حركية أو سمعية أو بصرية أو ذهنية أو نمائية أو غير ذلك. وتختلف احتياجات الأشخاص؛ لذلك من المهم إزالة العوائق وتوفير وسائل الدعم المناسبة.',tip:'الإعاقة لا تعني العجز عن التعلم أو الإبداع أو النجاح.'},
@@ -237,7 +242,7 @@ function tick(){requestAnimationFrame(tick);let t=performance.now()*.001;
 tick();
 addEventListener('keydown',e=>{keys[e.key]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault()});
 addEventListener('keyup',e=>keys[e.key]=false);
-document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});
+document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;b.addEventListener('contextmenu',e=>e.preventDefault());b.addEventListener('selectstart',e=>e.preventDefault());b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture?.(e.pointerId);keys[k]=true});['pointerup','pointerleave','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});
 // واجهة التسجيل والتوعية والاختبار تُدار قبل بدء اللعب
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 </script>
