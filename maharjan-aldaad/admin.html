@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<meta name="robots" content="noindex, nofollow" />
+<link rel="icon" href="data:," />
+<title>الضاد — لوحة التحكم</title>
+<style>
+  :root{
+    --navy:#081426;
+    --navy-2:#0d1f3c;
+    --navy-3:#13294d;
+    --card:#10233f;
+    --line:rgba(255,198,26,.22);
+    --yellow:#ffc61a;
+    --yellow-2:#ffd84d;
+    --ink:#f7f9ff;
+    --muted:#a9bad4;
+    --green:#2fbf71;
+    --green-bg:rgba(47,191,113,.16);
+    --red:#ff5d5d;
+    --red-bg:rgba(255,93,93,.14);
+    --radius:20px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    min-height:100dvh;
+    font-family:"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif;
+    background:
+      radial-gradient(900px 500px at 85% -10%, rgba(255,198,26,.14), transparent 60%),
+      radial-gradient(700px 500px at -10% 110%, rgba(38,92,180,.35), transparent 60%),
+      var(--navy);
+    color:var(--ink);
+  }
+  button{font:inherit;cursor:pointer}
+  .wrap{max-width:760px;margin:0 auto;padding:28px 18px 48px}
+  .brand{display:flex;align-items:center;gap:16px;justify-content:center;text-align:center;flex-direction:column}
+  .logo{
+    width:84px;height:84px;border-radius:22px;background:var(--yellow);
+    display:grid;place-items:center;
+    font-family:"Segoe UI",Tahoma,"Noto Kufi Arabic",Arial,sans-serif;font-weight:900;font-size:52px;line-height:1;color:var(--navy);
+    box-shadow:0 14px 34px rgba(255,198,26,.28);
+    transform:rotate(-3deg);
+  }
+  h1{font-family:"Segoe UI",Tahoma,"Noto Kufi Arabic",Arial,sans-serif;font-weight:900;font-size:clamp(30px,7vw,42px);margin:6px 0 2px;line-height:1.2}
+  .subtitle{color:var(--yellow-2);font-weight:700;font-size:clamp(16px,4vw,19px);margin:0}
+  .card{
+    background:linear-gradient(180deg,var(--card),var(--navy-2));
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:22px;
+    margin-top:22px;
+    box-shadow:0 18px 40px rgba(0,0,0,.35);
+  }
+  .hidden{display:none !important}
+  .status-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .status-label{font-family:"Segoe UI",Tahoma,"Noto Kufi Arabic",Arial,sans-serif;font-weight:800;font-size:18px}
+  .status-pill{font-weight:900;font-size:16px;border-radius:999px;padding:6px 18px;white-space:nowrap}
+  .status-pill.open{background:var(--green-bg);border:1px solid var(--green);color:var(--green)}
+  .status-pill.closed{background:var(--red-bg);border:1px solid var(--red);color:var(--red)}
+  .status-pill.unknown{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.22);color:var(--muted)}
+  .toggle-btn{
+    width:100%;min-height:64px;margin-top:18px;border:0;border-radius:18px;
+    font-family:"Segoe UI",Tahoma,"Noto Kufi Arabic",Arial,sans-serif;font-weight:900;font-size:22px;
+    transition:transform .15s;
+  }
+  .toggle-btn:active{transform:scale(.985)}
+  .toggle-btn.close-it{background:linear-gradient(180deg,#ff8585,var(--red));color:#3d0606;box-shadow:0 14px 30px rgba(255,93,93,.25)}
+  .toggle-btn.open-it{background:linear-gradient(180deg,var(--yellow-2),var(--yellow));color:var(--navy);box-shadow:0 14px 30px rgba(255,198,26,.30)}
+  .toggle-btn:disabled{opacity:.55;cursor:default}
+  .head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .head h2{font-family:"Segoe UI",Tahoma,"Noto Kufi Arabic",Arial,sans-serif;font-weight:900;font-size:clamp(24px,6vw,32px);margin:0;line-height:1.4}
+  .count{
+    margin-inline-start:auto;color:var(--navy);background:var(--yellow);
+    font-weight:900;font-size:15px;border-radius:999px;padding:5px 14px;white-space:nowrap;
+  }
+  .note{color:var(--muted);font-size:15px;line-height:1.8;margin:10px 0 0}
+  .list{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:10px}
+  .list li{
+    display:flex;align-items:center;gap:12px;
+    background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);
+    border-radius:14px;padding:12px 14px;
+  }
+  .round-num{
+    flex:0 0 auto;width:34px;height:34px;border-radius:10px;background:var(--navy-3);
+    color:var(--yellow);display:grid;place-items:center;
+    font-family:"Segoe UI",Tahoma,"Noto Kufi Arabic",Arial,sans-serif;font-weight:900;
+  }
+  .p-main{min-width:0}
+  .p-name{display:block;font-weight:800;font-size:17px;overflow-wrap:anywhere}
+  .p-meta{display:block;color:var(--muted);font-size:14px;margin-top:3px;line-height:1.7}
+  .p-score{margin-inline-start:auto;font-family:"Segoe UI",Tahoma,"Noto Kufi Arabic",Arial,sans-serif;font-weight:900;color:var(--yellow-2);white-space:nowrap;text-align:center}
+  .p-del{
+    flex:0 0 auto;width:36px;height:36px;border-radius:10px;
+    background:transparent;border:1px solid rgba(255,255,255,.18);color:var(--muted);
+    font-size:17px;line-height:1;
+  }
+  .p-del:active{border-color:var(--red);color:var(--red)}
+  .empty{color:var(--muted);text-align:center;font-size:16px;line-height:1.9;margin:22px 0 6px}
+  .actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+  .ghost-btn{
+    width:100%;min-height:56px;border-radius:16px;
+    background:transparent;border:2px solid rgba(255,255,255,.22);color:var(--ink);
+    font-family:"Segoe UI",Tahoma,"Noto Kufi Arabic",Arial,sans-serif;font-weight:800;font-size:18px;
+  }
+  .ghost-btn:active{transform:scale(.985)}
+  .ghost-btn.danger{border-color:rgba(255,93,93,.55);color:var(--red)}
+  .ghost-btn:disabled{opacity:.4;cursor:default}
+  .actions .wide{grid-column:1 / -1}
+  .status{min-height:26px;text-align:center;color:var(--yellow-2);font-weight:700;font-size:15px;margin:14px 0 0;line-height:1.8}
+  .status.bad{color:var(--red)}
+  @media (max-width:520px){ .card{padding:18px} }
+  @media (prefers-reduced-motion:reduce){ *{transition:none !important} }
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <div class="brand">
+    <div class="logo" aria-hidden="true">ض</div>
+    <div>
+      <h1>الضاد</h1>
+      <p class="subtitle">لوحة تحكم المعلم</p>
+    </div>
+  </div>
+
+  <!-- ======= حالة المسابقة ======= -->
+  <section class="card" aria-label="حالة المسابقة">
+    <div class="status-row">
+      <span class="status-label">حالة المسابقة:</span>
+      <span class="status-pill unknown" id="comp-status">جارٍ التحقق…</span>
+    </div>
+    <button type="button" class="toggle-btn open-it" id="toggle-btn" disabled>جارٍ التحقق…</button>
+    <p class="note">عند إقفال المسابقة تظهر للطالب رسالة «تم إقفال المسابقة» ولا يستطيع المشاركة حتى تفتحها من هنا.</p>
+  </section>
+
+  <!-- ======= أسماء المشاركين ======= -->
+  <section class="card" aria-label="أسماء المشاركين">
+    <div class="head">
+      <h2>أسماء المشاركين</h2>
+      <span class="count" id="count">٠ مشارك</span>
+    </div>
+    <p class="note">تصلك هنا أسماء الطلاب الذين أنهوا المسابقة من أجهزتهم، الأحدث أولًا. تُحدَّث القائمة تلقائيًا كل ١٥ ثانية.</p>
+
+    <p class="empty hidden" id="empty">لا يوجد مشاركون بعد.<br />ستظهر الأسماء هنا فور إنهاء أول طالب المسابقة.</p>
+    <ol class="list" id="list"></ol>
+
+    <div class="actions">
+      <button type="button" class="ghost-btn" id="refresh-btn">تحديث</button>
+      <button type="button" class="ghost-btn" id="copy-btn">نسخ الأسماء</button>
+      <button type="button" class="ghost-btn" id="download-btn">تنزيل القائمة</button>
+      <button type="button" class="ghost-btn danger" id="clear-btn">مسح الكل</button>
+    </div>
+    <p class="status" id="status" aria-live="polite"></p>
+  </section>
+
+</main>
+
+<script>
+(function(){
+  "use strict";
+
+  var SUPABASE_URL = "https://apfyqlshgnocvbinosmb.supabase.co";
+  var SUPABASE_KEY = "sb_publishable_Hj9e3pyLlnLIj49naDxHjg_S-cTFE38";
+  var AR_DIGITS = "٠١٢٣٤٥٦٧٨٩";
+
+  function ar(n){ return String(n).replace(/[0-9]/g, function(d){ return AR_DIGITS[+d]; }); }
+  function $(id){ return document.getElementById(id); }
+
+  function sbFetch(path, options){
+    options = options || {};
+    var headers = {
+      "apikey": SUPABASE_KEY,
+      "Authorization": "Bearer " + SUPABASE_KEY,
+      "Content-Type": "application/json"
+    };
+    if (options.headers) Object.keys(options.headers).forEach(function(k){ headers[k] = options.headers[k]; });
+    var controller = ("AbortController" in window) ? new AbortController() : null;
+    var timer = controller ? setTimeout(function(){ controller.abort(); }, 12000) : null;
+    return fetch(SUPABASE_URL + "/rest/v1/" + path, {
+      method: options.method || "GET",
+      headers: headers,
+      body: options.body || undefined,
+      signal: controller ? controller.signal : undefined
+    }).then(function(res){
+      if (timer) clearTimeout(timer);
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return res.status === 204 ? null : res.json().catch(function(){ return null; });
+    }, function(err){
+      if (timer) clearTimeout(timer);
+      throw err;
+    });
+  }
+
+  var isOpen = null;        // true مفتوحة، false مقفلة، null غير معروف بعد
+  var participants = [];
+  var busy = false;
+
+  function setStatus(text, bad){
+    var el = $("status");
+    el.textContent = text || "";
+    el.className = "status" + (bad ? " bad" : "");
+  }
+
+  /* ---- حالة المسابقة ---- */
+  function paintState(){
+    var pill = $("comp-status"), btn = $("toggle-btn");
+    if (isOpen === null){
+      pill.className = "status-pill unknown";
+      pill.textContent = "غير معروفة";
+      btn.disabled = true;
+      btn.textContent = "جارٍ التحقق…";
+      btn.className = "toggle-btn open-it";
+    } else if (isOpen){
+      pill.className = "status-pill open";
+      pill.textContent = "مفتوحة ✓";
+      btn.disabled = busy;
+      btn.textContent = "إقفال المسابقة";
+      btn.className = "toggle-btn close-it";
+    } else {
+      pill.className = "status-pill closed";
+      pill.textContent = "مقفلة 🔒";
+      btn.disabled = busy;
+      btn.textContent = "فتح المسابقة";
+      btn.className = "toggle-btn open-it";
+    }
+  }
+
+  function loadState(){
+    return sbFetch("aldad_settings?id=eq.1&select=is_open").then(function(rows){
+      if (!rows || !rows.length) throw new Error("no settings row");
+      isOpen = rows[0].is_open === true;
+      paintState();
+    });
+  }
+
+  $("toggle-btn").addEventListener("click", function(){
+    if (isOpen === null || busy) return;
+    var target = !isOpen;
+    busy = true;
+    paintState();
+    $("toggle-btn").textContent = target ? "جارٍ فتح المسابقة…" : "جارٍ إقفال المسابقة…";
+    sbFetch("aldad_settings?id=eq.1", {
+      method: "PATCH",
+      headers: { "Prefer": "return=representation" },
+      body: JSON.stringify({ is_open: target })
+    }).then(function(rows){
+      busy = false;
+      isOpen = (rows && rows.length) ? rows[0].is_open === true : target;
+      paintState();
+      setStatus(isOpen ? "تم فتح المسابقة، يستطيع الطلاب المشاركة الآن." : "تم إقفال المسابقة، لن يستطيع الطلاب المشاركة.");
+    }).catch(function(){
+      busy = false;
+      paintState();
+      setStatus("تعذّر تغيير حالة المسابقة، تأكد من الاتصال بالإنترنت وحاول مرة أخرى.", true);
+    });
+  });
+
+  /* ---- المشاركون ---- */
+  function formatWhen(iso){
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return "";
+    var mins = d.getMinutes();
+    return ar(d.getDate()) + "/" + ar(d.getMonth() + 1) + " — " +
+      ar(d.getHours()) + ":" + ar(mins < 10 ? "0" + mins : mins);
+  }
+  function participantLine(p, i){
+    return ar(i + 1) + ". " + p.name +
+      (p.level ? " — " + p.level : "") +
+      " — إجابات صحيحة " + ar(p.correct == null ? 0 : p.correct) + " من " + ar(p.total == null ? 0 : p.total) +
+      " — " + formatWhen(p.created_at);
+  }
+
+  function render(){
+    var list = $("list");
+    list.innerHTML = "";
+    $("count").textContent = ar(participants.length) + " مشارك";
+    $("empty").classList.toggle("hidden", participants.length > 0);
+    $("copy-btn").disabled = participants.length === 0;
+    $("download-btn").disabled = participants.length === 0;
+    $("clear-btn").disabled = participants.length === 0;
+
+    participants.forEach(function(p, i){
+      var li = document.createElement("li");
+      var num = document.createElement("span");
+      num.className = "round-num";
+      num.textContent = ar(i + 1);
+      var main = document.createElement("span");
+      main.className = "p-main";
+      var name = document.createElement("span");
+      name.className = "p-name";
+      name.textContent = p.name;
+      var meta = document.createElement("span");
+      meta.className = "p-meta";
+      meta.textContent = (p.level || "") + (p.level ? " · " : "") + formatWhen(p.created_at);
+      main.appendChild(name);
+      main.appendChild(meta);
+      var score = document.createElement("span");
+      score.className = "p-score";
+      score.textContent = ar(p.correct == null ? 0 : p.correct) + " من " + ar(p.total == null ? 0 : p.total) + " صحيحة";
+      var del = document.createElement("button");
+      del.type = "button";
+      del.className = "p-del";
+      del.textContent = "×";
+      del.setAttribute("aria-label", "حذف " + p.name);
+      del.addEventListener("click", function(){ deleteOne(p); });
+      li.appendChild(num);
+      li.appendChild(main);
+      li.appendChild(score);
+      li.appendChild(del);
+      list.appendChild(li);
+    });
+  }
+
+  function loadParticipants(){
+    return sbFetch("aldad_participants?select=id,name,level,correct,total,created_at&order=created_at.desc")
+      .then(function(rows){
+        participants = Array.isArray(rows) ? rows : [];
+        render();
+      });
+  }
+
+  function refresh(showMsg){
+    return Promise.all([
+      loadState().catch(function(){ isOpen = null; paintState(); throw new Error("state"); }),
+      loadParticipants()
+    ]).then(function(){
+      if (showMsg) setStatus("تم التحديث.");
+    }).catch(function(){
+      setStatus("تعذّر الاتصال، تأكد من الإنترنت ثم اضغط «تحديث».", true);
+    });
+  }
+
+  function deleteOne(p){
+    sbFetch("aldad_participants?id=eq." + encodeURIComponent(p.id), { method: "DELETE" })
+      .then(function(){
+        participants = participants.filter(function(x){ return x.id !== p.id; });
+        render();
+        setStatus("تم حذف «" + p.name + "».");
+      })
+      .catch(function(){ setStatus("تعذّر حذف المشارك، حاول مرة أخرى.", true); });
+  }
+
+  $("refresh-btn").addEventListener("click", function(){ refresh(true); });
+
+  $("copy-btn").addEventListener("click", function(){
+    var text = participants.map(function(p){ return p.name; }).join("\n");
+    function done(){ setStatus("تم نسخ الأسماء، الصقها أين تريد إرسالها."); }
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); done(); }
+      catch (e) { setStatus("تعذّر النسخ، استخدم «تنزيل القائمة».", true); }
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else fallback();
+  });
+
+  $("download-btn").addEventListener("click", function(){
+    var text = "أسماء المشاركين في مسابقة الضاد\n\n" +
+      participants.map(participantLine).join("\n") + "\n";
+    var blob = new Blob(["\uFEFF" + text], { type: "text/plain;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "participants.txt";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+    setStatus("تم تنزيل القائمة.");
+  });
+
+  var clearArmed = false, clearTimer = null;
+  $("clear-btn").addEventListener("click", function(){
+    if (!clearArmed){
+      clearArmed = true;
+      this.textContent = "اضغط مرة أخرى لتأكيد مسح الكل";
+      clearTimer = setTimeout(function(){
+        clearArmed = false;
+        $("clear-btn").textContent = "مسح الكل";
+      }, 4000);
+      return;
+    }
+    clearTimeout(clearTimer);
+    clearArmed = false;
+    this.textContent = "مسح الكل";
+    sbFetch("aldad_participants?id=not.is.null", { method: "DELETE" })
+      .then(function(){
+        participants = [];
+        render();
+        setStatus("تم مسح كل الأسماء.");
+      })
+      .catch(function(){ setStatus("تعذّر مسح القائمة، حاول مرة أخرى.", true); });
+  });
+
+  paintState();
+  refresh(false);
+  setInterval(function(){ refresh(false); }, 15000);
+})();
+</script>
+</body>
+</html>
