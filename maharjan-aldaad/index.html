@@ -68,6 +68,8 @@
     padding:12px 16px;font-size:19px;font-weight:700;text-align:center;outline:none;
   }
   .name-input:focus{border-color:var(--yellow)}
+  .name-input::placeholder{color:var(--muted);font-weight:600}
+  .name-input.invalid{border-color:var(--red)}
   .levels{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   .level{
     min-height:104px;border-radius:16px;border:2px solid rgba(255,255,255,.14);
@@ -176,8 +178,7 @@
   }
   .round-title{font-family:"Segoe UI",Tahoma,"Noto Kufi Arabic",Arial,sans-serif;font-weight:900;font-size:clamp(26px,6vw,34px);margin:16px 0 6px;line-height:1.4}
   .round-desc{color:var(--muted);font-size:17px;line-height:1.9;margin:0 auto;max-width:460px}
-  .score-big{font-family:"Segoe UI",Tahoma,"Noto Kufi Arabic",Arial,sans-serif;font-weight:900;font-size:64px;line-height:1.1;color:var(--yellow);margin:10px 0 0}
-  .score-of{color:var(--muted);font-weight:700;font-size:16px}
+  .score-big{font-family:"Segoe UI",Tahoma,"Noto Kufi Arabic",Arial,sans-serif;font-weight:900;font-size:clamp(34px,8vw,48px);line-height:1.3;color:var(--yellow);margin:14px 0 0}
   .result-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
   .result-grid .cell{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);border-radius:16px;padding:16px 10px}
   .result-grid .k{display:block;color:var(--muted);font-size:14px;font-weight:700}
@@ -195,6 +196,13 @@
     font-family:"Segoe UI",Tahoma,"Noto Kufi Arabic",Arial,sans-serif;font-weight:800;font-size:18px;
   }
   .ghost-btn:active{transform:scale(.985)}
+
+  /* ---------- حالة المسابقة (مقفلة/اتصال) ---------- */
+  .gate-icon{font-size:54px;line-height:1;margin-top:6px}
+  .start-btn:disabled{opacity:.55;cursor:default}
+  .send-status{min-height:26px;text-align:center;color:var(--muted);font-weight:700;font-size:15px;margin:16px 0 0;line-height:1.8}
+  .send-status.ok{color:var(--green)}
+  .send-status.bad{color:var(--red)}
 
   @media (max-width:520px){
     .levels{grid-template-columns:1fr}
@@ -215,15 +223,15 @@
     <div class="brand">
       <div class="logo" aria-hidden="true">ض</div>
       <div>
-        <h1>الضاد</h1>
+        <h1>مهرجان الضاد الرقمي</h1>
         <p class="subtitle">تحدي اللغة العربية التفاعلي</p>
       </div>
       <p class="lede">خمسة عشر سؤالًا في أربع جولات ممتعة. أجب قبل انتهاء الوقت، واجمع أكبر عدد من النقاط — فالجولة الأخيرة نقاطها مضاعفة!</p>
     </div>
 
     <div class="card">
-      <label class="field-label" for="player-name">اسم المتسابق</label>
-      <input class="name-input" id="player-name" type="text" value="فارس الضاد" maxlength="30" autocomplete="off" />
+      <label class="field-label" for="player-name">اسم الطالب</label>
+      <input class="name-input" id="player-name" type="text" value="" placeholder="اكتب اسمك هنا" maxlength="30" autocomplete="off" />
     </div>
 
     <div class="card">
@@ -241,7 +249,7 @@
     </div>
 
     <div class="card">
-      <span class="field-label">جولات الضاد</span>
+      <span class="field-label">جولات المهرجان</span>
       <ol class="rounds">
         <li><span class="round-num">١</span> عالم الحروف والكلمات</li>
         <li><span class="round-num">٢</span> المفردات والأضداد</li>
@@ -249,6 +257,7 @@
         <li><span class="round-num">٤</span> ألغاز ومرح الضاد <span class="double">نقاط مضاعفة ×٢</span></li>
       </ol>
       <button type="button" class="start-btn" id="start-btn">انطلاق المسابقة</button>
+      <p class="send-status" id="gate-status" aria-live="polite"></p>
     </div>
   </section>
 
@@ -265,7 +274,7 @@
   <!-- ======= شاشة الأسئلة ======= -->
   <section id="screen-quiz" class="hidden">
     <div class="hud">
-      <div class="pill"><span class="k">المتسابق</span><span class="v" id="hud-name">فارس الضاد</span></div>
+      <div class="pill"><span class="k">الطالب</span><span class="v" id="hud-name"></span></div>
       <div class="pill"><span class="k">السؤال</span><span class="v" id="hud-q">١ من ١٥</span></div>
       <div class="pill"><span class="k">النقاط</span><span class="v yellow" id="hud-score">٠</span></div>
     </div>
@@ -290,8 +299,7 @@
       <div class="big-badge" aria-hidden="true">ض</div>
       <h2 class="round-title" id="result-title"></h2>
       <p class="round-desc" id="result-msg"></p>
-      <p class="score-big" id="result-score">٠</p>
-      <p class="score-of" id="result-of"></p>
+      <p class="score-big" id="result-score">حصلت على نقطتين</p>
 
       <div class="result-grid">
         <div class="cell"><span class="k">إجابات صحيحة</span><span class="v" id="result-correct"></span></div>
@@ -299,9 +307,17 @@
       </div>
 
       <ul class="breakdown" id="breakdown"></ul>
+      <p class="send-status" id="send-status" aria-live="polite"></p>
+    </div>
+  </section>
 
-      <button type="button" class="start-btn" id="replay-btn">العب مرة أخرى</button>
-      <button type="button" class="ghost-btn" id="home-btn">تغيير المستوى</button>
+  <!-- ======= شاشة إقفال المسابقة / تعذّر الاتصال ======= -->
+  <section id="screen-closed" class="hidden">
+    <div class="card center" style="margin-top:40px">
+      <div class="gate-icon" aria-hidden="true">🔒</div>
+      <h2 class="round-title" id="closed-title">تم إقفال المسابقة</h2>
+      <p class="round-desc" id="closed-msg">المسابقة مقفلة الآن، فلا يمكن المشاركة. انتظر حتى يفتحها المعلم ثم حاول مرة أخرى.</p>
+      <button type="button" class="next-btn" id="closed-retry">إعادة المحاولة</button>
     </div>
   </section>
 
@@ -385,7 +401,7 @@
 
   var state = {
     level: "primary",
-    name: "فارس الضاد",
+    name: "",
     questions: [],   // {text, options:[{text, correct}], round}
     index: 0,
     score: 0,
@@ -394,14 +410,105 @@
     roundCorrect: [0,0,0,0],
     timerId: null,
     timeLeft: 0,
-    answered: false
+    answered: false,
+    sent: false
   };
 
-  var screens = { start: $("screen-start"), round: $("screen-round"), quiz: $("screen-quiz"), result: $("screen-result") };
+  var screens = { start: $("screen-start"), round: $("screen-round"), quiz: $("screen-quiz"), result: $("screen-result"), closed: $("screen-closed") };
   function show(name){
     Object.keys(screens).forEach(function(k){ screens[k].classList.toggle("hidden", k !== name); });
     window.scrollTo(0, 0);
   }
+
+  /* ---- Supabase: حالة المسابقة وإرسال الأسماء ---- */
+  var SUPABASE_URL = "https://apfyqlshgnocvbinosmb.supabase.co";
+  var SUPABASE_KEY = "sb_publishable_Hj9e3pyLlnLIj49naDxHjg_S-cTFE38";
+
+  function sbFetch(path, options){
+    options = options || {};
+    var headers = {
+      "apikey": SUPABASE_KEY,
+      "Authorization": "Bearer " + SUPABASE_KEY,
+      "Content-Type": "application/json"
+    };
+    if (options.headers) Object.keys(options.headers).forEach(function(k){ headers[k] = options.headers[k]; });
+    var controller = ("AbortController" in window) ? new AbortController() : null;
+    var timer = controller ? setTimeout(function(){ controller.abort(); }, 12000) : null;
+    return fetch(SUPABASE_URL + "/rest/v1/" + path, {
+      method: options.method || "GET",
+      headers: headers,
+      body: options.body || undefined,
+      signal: controller ? controller.signal : undefined
+    }).then(function(res){
+      if (timer) clearTimeout(timer);
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return res.status === 204 ? null : res.json().catch(function(){ return null; });
+    }, function(err){
+      if (timer) clearTimeout(timer);
+      throw err;
+    });
+  }
+
+  // يرجع true إذا المسابقة مفتوحة، ويرمي خطأ عند تعذّر الاتصال
+  function checkOpen(){
+    return sbFetch("aldad_settings?id=eq.1&select=is_open").then(function(rows){
+      if (!rows || !rows.length) throw new Error("no settings row");
+      return rows[0].is_open === true;
+    });
+  }
+
+  function showClosed(){
+    stopTimer();
+    $("closed-title").textContent = "تم إقفال المسابقة";
+    $("closed-msg").textContent = "المسابقة مقفلة الآن، فلا يمكن المشاركة. انتظر حتى يفتحها المعلم ثم حاول مرة أخرى.";
+    show("closed");
+  }
+  function showConnError(){
+    stopTimer();
+    $("closed-title").textContent = "تعذّر الاتصال";
+    $("closed-msg").textContent = "لم نستطع التحقق من حالة المسابقة. تأكد من اتصالك بالإنترنت ثم أعد المحاولة.";
+    show("closed");
+  }
+
+  // تحقق عند فتح الصفحة
+  (function gateOnLoad(){
+    var btn = $("start-btn"), status = $("gate-status");
+    btn.disabled = true;
+    status.textContent = "جارٍ التحقق من حالة المسابقة…";
+    checkOpen().then(function(open){
+      if (open){
+        btn.disabled = false;
+        status.textContent = "";
+      } else {
+        status.textContent = "";
+        showClosed();
+      }
+    }).catch(function(){
+      status.textContent = "";
+      showConnError();
+    });
+  })();
+
+  $("closed-retry").addEventListener("click", function(){
+    var btn = this;
+    btn.disabled = true;
+    btn.textContent = "جارٍ التحقق…";
+    checkOpen().then(function(open){
+      btn.disabled = false;
+      btn.textContent = "إعادة المحاولة";
+      if (open){
+        $("start-btn").disabled = false;
+        $("gate-status").textContent = "";
+        show("start");
+      } else {
+        showClosed();
+      }
+    }).catch(function(){
+      btn.disabled = false;
+      btn.textContent = "إعادة المحاولة";
+      showConnError();
+    });
+  });
 
   /* ---- اختيار المستوى ---- */
   function setLevel(level){
@@ -427,14 +534,39 @@
   }
 
   function startGame(){
-    var name = $("player-name").value.trim();
-    state.name = name || "فارس الضاد";
+    var nameInput = $("player-name");
+    var name = nameInput.value.trim();
+    if (!name){
+      nameInput.classList.add("invalid");
+      nameInput.focus();
+      return;
+    }
+    nameInput.classList.remove("invalid");
+
+    var btn = $("start-btn"), status = $("gate-status");
+    btn.disabled = true;
+    status.textContent = "جارٍ التحقق من حالة المسابقة…";
+    checkOpen().then(function(open){
+      btn.disabled = false;
+      status.textContent = "";
+      if (!open){ showClosed(); return; }
+      beginGame(name);
+    }).catch(function(){
+      btn.disabled = false;
+      status.textContent = "";
+      showConnError();
+    });
+  }
+
+  function beginGame(name){
+    state.name = name;
     state.questions = buildQuestions();
     state.index = 0;
     state.score = 0;
     state.correct = 0;
     state.roundScore = [0,0,0,0];
     state.roundCorrect = [0,0,0,0];
+    state.sent = false;
     showRoundIntro(0);
   }
 
@@ -579,15 +711,14 @@
   });
 
   $("round-go").addEventListener("click", renderQuestion);
+  $("player-name").addEventListener("input", function(){ this.classList.remove("invalid"); });
   $("start-btn").addEventListener("click", startGame);
-  $("replay-btn").addEventListener("click", startGame);
-  $("home-btn").addEventListener("click", function(){ stopTimer(); show("start"); });
 
   /* ---- النتيجة ---- */
   function showResult(){
     stopTimer();
     var total = state.questions.length;
-    var maxScore = ROUNDS.reduce(function(sum, r, i){ return sum + r.points * ROUND_SIZES[i]; }, 0);
+
     var pct = Math.round(state.correct / total * 100);
 
     var title, msg;
@@ -607,8 +738,7 @@
 
     $("result-title").textContent = title;
     $("result-msg").textContent = msg;
-    $("result-score").textContent = ar(state.score);
-    $("result-of").textContent = "نقطة من أصل " + ar(maxScore) + " — " + LEVELS[state.level].label;
+    $("result-score").textContent = "حصلت على نقطتين";
     $("result-correct").textContent = ar(state.correct) + " من " + ar(total);
     $("result-pct").textContent = ar(pct) + "٪";
 
@@ -631,6 +761,32 @@
     });
 
     show("result");
+    sendResult(total);
+  }
+
+  /* ---- إرسال اسم الطالب ونتيجته إلى Supabase (مرة واحدة) ---- */
+  function sendResult(total){
+    if (state.sent) return;
+    state.sent = true;
+    var status = $("send-status");
+    status.className = "send-status";
+    status.textContent = "جارٍ إرسال اسمك إلى المعلم…";
+    sbFetch("aldad_participants", {
+      method: "POST",
+      headers: { "Prefer": "return=minimal" },
+      body: JSON.stringify({
+        name: state.name,
+        level: LEVELS[state.level].label,
+        correct: state.correct,
+        total: total
+      })
+    }).then(function(){
+      status.className = "send-status ok";
+      status.textContent = "تم إرسال اسمك إلى المعلم ✓";
+    }).catch(function(){
+      status.className = "send-status bad";
+      status.textContent = "تعذّر إرسال اسمك إلى المعلم، أخبره بنتيجتك مباشرة.";
+    });
   }
 })();
 </script>
