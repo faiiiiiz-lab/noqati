@@ -204,6 +204,8 @@
   .send-status.ok{color:var(--green)}
   .send-status.bad{color:var(--red)}
 
+  .school-footer{margin:28px auto 4px;padding-top:16px;border-top:1px solid rgba(255,255,255,.14);text-align:center;color:var(--muted);font-size:13px;font-weight:700;line-height:1.9;letter-spacing:.1px}
+  .school-footer .sep{opacity:.55;margin:0 6px}
   @media (max-width:520px){
     .levels{grid-template-columns:1fr}
     .level{min-height:0}
@@ -231,7 +233,7 @@
 
     <div class="card">
       <label class="field-label" for="player-name">اسم الطالب</label>
-      <input class="name-input" id="player-name" type="text" value="" placeholder="اكتب اسمك هنا" maxlength="30" autocomplete="off" />
+      <input class="name-input" id="player-name" type="text" value="" placeholder="اكتب اسمك الثلاثي هنا" maxlength="60" autocomplete="off" />
     </div>
 
     <div class="card">
@@ -321,6 +323,7 @@
     </div>
   </section>
 
+  <footer class="school-footer">ابتدائية سهل بن عدي الأنصاري<span class="sep">•</span>متوسطة عاقل بن البكير</footer>
 </main>
 
 <script>
@@ -533,23 +536,54 @@
     return out;
   }
 
+  function normalizeName(name){
+    return name.replace(/[\u064B-\u0652\u0640]/g,"")
+      .replace(/[إأآا]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/ؤ/g,"و").replace(/ئ/g,"ي")
+      .replace(/\s+/g," ").trim().toLowerCase();
+  }
+  function isTripleName(name){
+    var parts = name.replace(/\s+/g," ").trim().split(" ").filter(function(w){ return w.length >= 2; });
+    return parts.length >= 3;
+  }
+  function alreadyParticipated(name){
+    var target = normalizeName(name);
+    return sbFetch("aldad_participants?select=name").then(function(rows){
+      return (rows || []).some(function(r){ return normalizeName(r.name || "") === target; });
+    });
+  }
+
   function startGame(){
     var nameInput = $("player-name");
-    var name = nameInput.value.trim();
-    if (!name){
+    var name = nameInput.value.replace(/\s+/g," ").trim();
+    var btn = $("start-btn"), status = $("gate-status");
+    if (!isTripleName(name)){
       nameInput.classList.add("invalid");
+      status.className = "send-status bad";
+      status.textContent = "اكتب اسمك الثلاثي كاملًا (ثلاثة أسماء على الأقل) قبل بدء المسابقة.";
       nameInput.focus();
       return;
     }
     nameInput.classList.remove("invalid");
+    nameInput.value = name;
 
-    var btn = $("start-btn"), status = $("gate-status");
     btn.disabled = true;
+    status.className = "send-status";
     status.textContent = "جارٍ التحقق من حالة المسابقة…";
     checkOpen().then(function(open){
+      if (!open){ btn.disabled = false; status.textContent = ""; showClosed(); return null; }
+      status.textContent = "جارٍ التحقق من الاسم…";
+      return alreadyParticipated(name);
+    }).then(function(done){
+      if (done === null) return;
       btn.disabled = false;
+      if (done){
+        status.className = "send-status bad";
+        status.textContent = "هذا الاسم شارك من قبل، والمشاركة مرة واحدة فقط لكل طالب.";
+        nameInput.classList.add("invalid");
+        nameInput.focus();
+        return;
+      }
       status.textContent = "";
-      if (!open){ showClosed(); return; }
       beginGame(name);
     }).catch(function(){
       btn.disabled = false;
