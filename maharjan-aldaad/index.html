@@ -1,1 +1,638 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>الضاد</title>
+<style>
+  :root{
+    --navy:#081426;
+    --navy-2:#0d1f3c;
+    --navy-3:#13294d;
+    --card:#10233f;
+    --line:rgba(255,198,26,.22);
+    --yellow:#ffc61a;
+    --yellow-2:#ffd84d;
+    --ink:#f7f9ff;
+    --muted:#a9bad4;
+    --green:#2fbf71;
+    --green-bg:rgba(47,191,113,.16);
+    --red:#ff5d5d;
+    --red-bg:rgba(255,93,93,.14);
+    --radius:20px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    min-height:100dvh;
+    font-family:"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif;
+    background:
+      radial-gradient(900px 500px at 85% -10%, rgba(255,198,26,.14), transparent 60%),
+      radial-gradient(700px 500px at -10% 110%, rgba(38,92,180,.35), transparent 60%),
+      var(--navy);
+    color:var(--ink);
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  button,input{font:inherit}
+  button{cursor:pointer}
+  .wrap{max-width:760px;margin:0 auto;padding:28px 18px 48px}
 
+  /* ---------- header ---------- */
+  .brand{display:flex;align-items:center;gap:16px;justify-content:center;text-align:center;flex-direction:column}
+  .logo{
+    width:84px;height:84px;border-radius:22px;background:var(--yellow);
+    display:grid;place-items:center;
+    font-family:"Segoe UI",Tahoma,"Noto Kufi Arabic",Arial,sans-serif;font-weight:900;font-size:52px;line-height:1;color:var(--navy);
+    box-shadow:0 14px 34px rgba(255,198,26,.28);
+    transform:rotate(-3deg);
+  }
+  h1{font-family:"Segoe UI",Tahoma,"Noto Kufi Arabic",Arial,sans-serif;font-weight:900;font-size:clamp(32px,7vw,46px);margin:6px 0 2px;line-height:1.2}
+  .subtitle{color:var(--yellow-2);font-weight:700;font-size:clamp(16px,4vw,19px);margin:0}
+  .lede{color:var(--muted);margin:12px auto 0;max-width:520px;line-height:1.8;font-size:16px}
+
+  .card{
+    background:linear-gradient(180deg,var(--card),var(--navy-2));
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:22px;
+    margin-top:22px;
+    box-shadow:0 18px 40px rgba(0,0,0,.35);
+  }
+  .field-label{display:block;font-family:"Segoe UI",Tahoma,"Noto Kufi Arabic",Arial,sans-serif;font-weight:800;font-size:17px;margin-bottom:10px}
+  .name-input{
+    width:100%;min-height:56px;border-radius:14px;border:2px solid rgba(255,255,255,.14);
+    background:rgba(255,255,255,.05);color:var(--ink);
+    padding:12px 16px;font-size:19px;font-weight:700;text-align:center;outline:none;
+  }
+  .name-input:focus{border-color:var(--yellow)}
+  .levels{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .level{
+    min-height:104px;border-radius:16px;border:2px solid rgba(255,255,255,.14);
+    background:rgba(255,255,255,.04);color:var(--ink);
+    padding:16px 12px;text-align:center;transition:border-color .15s,background .15s,transform .15s;
+  }
+  .level:active{transform:scale(.98)}
+  .level .lv-name{display:block;font-family:"Segoe UI",Tahoma,"Noto Kufi Arabic",Arial,sans-serif;font-weight:800;font-size:18px;line-height:1.4}
+  .level .lv-meta{display:block;color:var(--muted);font-size:14px;margin-top:6px;line-height:1.7}
+  .level[aria-pressed="true"]{border-color:var(--yellow);background:rgba(255,198,26,.12)}
+  .level[aria-pressed="true"] .lv-name{color:var(--yellow-2)}
+
+  .rounds{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:10px}
+  .rounds li{
+    display:flex;align-items:center;gap:12px;
+    background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);
+    border-radius:14px;padding:12px 14px;font-weight:700;font-size:16px;
+  }
+  .round-num{
+    flex:0 0 auto;width:34px;height:34px;border-radius:10px;background:var(--navy-3);
+    color:var(--yellow);display:grid;place-items:center;font-family:"Segoe UI",Tahoma,"Noto Kufi Arabic",Arial,sans-serif;font-weight:900;
+  }
+  .double{margin-inline-start:auto;color:var(--navy);background:var(--yellow);font-size:13px;font-weight:800;border-radius:999px;padding:4px 10px;white-space:nowrap}
+
+  .start-btn{
+    width:100%;min-height:68px;margin-top:22px;border:0;border-radius:18px;
+    background:linear-gradient(180deg,var(--yellow-2),var(--yellow));
+    color:var(--navy);font-family:"Segoe UI",Tahoma,"Noto Kufi Arabic",Arial,sans-serif;font-weight:900;font-size:24px;
+    box-shadow:0 14px 30px rgba(255,198,26,.30);
+    transition:transform .15s;
+  }
+  .start-btn:active{transform:scale(.985)}
+
+  /* ---------- quiz ---------- */
+  .hidden{display:none !important}
+  .hud{display:flex;gap:10px;flex-wrap:wrap;align-items:stretch}
+  .hud .pill{
+    flex:1 1 auto;min-width:100px;text-align:center;
+    background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 8px;
+  }
+  .pill .k{display:block;color:var(--muted);font-size:13px;font-weight:700}
+  .pill .v{display:block;font-family:"Segoe UI",Tahoma,"Noto Kufi Arabic",Arial,sans-serif;font-weight:900;font-size:21px;line-height:1.3}
+  .pill .v.yellow{color:var(--yellow)}
+  .progress{height:12px;border-radius:999px;background:rgba(255,255,255,.10);overflow:hidden;margin-top:14px}
+  .progress > div{height:100%;width:0;background:linear-gradient(90deg,var(--yellow),var(--yellow-2));border-radius:999px;transition:width .35s ease}
+  .timer-row{display:flex;align-items:center;gap:12px;margin-top:16px}
+  .timer-num{
+    flex:0 0 auto;width:52px;height:52px;border-radius:50%;
+    border:3px solid var(--yellow);display:grid;place-items:center;
+    font-family:"Segoe UI",Tahoma,"Noto Kufi Arabic",Arial,sans-serif;font-weight:900;font-size:20px;color:var(--yellow-2);
+  }
+  .timer-num.low{border-color:var(--red);color:var(--red)}
+  .timer-track{flex:1;height:10px;border-radius:999px;background:rgba(255,255,255,.10);overflow:hidden}
+  .timer-track > div{height:100%;width:100%;background:var(--yellow);border-radius:999px}
+  .timer-track > div.low{background:var(--red)}
+  .round-tag{
+    display:inline-block;margin-top:18px;color:var(--yellow-2);font-weight:800;font-size:15px;
+    background:rgba(255,198,26,.12);border:1px solid var(--line);border-radius:999px;padding:6px 14px;
+  }
+  .question{
+    font-family:"Segoe UI",Tahoma,"Noto Kufi Arabic",Arial,sans-serif;font-weight:800;
+    font-size:clamp(23px,5.6vw,30px);line-height:1.7;margin:14px 0 4px;
+  }
+  .options{display:grid;gap:12px;margin-top:18px}
+  .option{
+    min-height:62px;width:100%;text-align:right;
+    display:flex;align-items:center;gap:12px;
+    border-radius:16px;border:2px solid rgba(255,255,255,.16);
+    background:rgba(255,255,255,.05);color:var(--ink);
+    padding:14px 16px;font-size:20px;font-weight:700;line-height:1.5;
+    transition:border-color .15s,background .15s,transform .12s;
+  }
+  .option:not(:disabled):hover{border-color:var(--yellow)}
+  .option:not(:disabled):active{transform:scale(.99)}
+  .option .letter{
+    flex:0 0 auto;width:36px;height:36px;border-radius:10px;background:var(--navy-3);
+    color:var(--yellow);display:grid;place-items:center;font-family:"Segoe UI",Tahoma,"Noto Kufi Arabic",Arial,sans-serif;font-weight:900;font-size:17px;
+  }
+  .option.correct{border-color:var(--green);background:var(--green-bg)}
+  .option.correct .letter{background:var(--green);color:#06280f}
+  .option.wrong{border-color:var(--red);background:var(--red-bg)}
+  .option.wrong .letter{background:var(--red);color:#3d0606}
+  .option:disabled{cursor:default;opacity:.92}
+  .option.dim{opacity:.45}
+
+  .feedback{
+    margin-top:18px;border-radius:16px;padding:16px;font-size:18px;font-weight:700;line-height:1.8;
+  }
+  .feedback.ok{background:var(--green-bg);border:1px solid var(--green)}
+  .feedback.bad{background:var(--red-bg);border:1px solid var(--red)}
+  .feedback .pts{color:var(--yellow-2)}
+  .next-btn{
+    width:100%;min-height:60px;margin-top:16px;border:0;border-radius:16px;
+    background:linear-gradient(180deg,var(--yellow-2),var(--yellow));
+    color:var(--navy);font-family:"Segoe UI",Tahoma,"Noto Kufi Arabic",Arial,sans-serif;font-weight:900;font-size:21px;
+  }
+  .next-btn:active{transform:scale(.985)}
+
+  /* ---------- round intro / result ---------- */
+  .center{text-align:center}
+  .big-badge{
+    width:96px;height:96px;margin:6px auto 0;border-radius:26px;background:var(--yellow);
+    display:grid;place-items:center;color:var(--navy);
+    font-family:"Segoe UI",Tahoma,"Noto Kufi Arabic",Arial,sans-serif;font-weight:900;font-size:34px;
+    box-shadow:0 14px 34px rgba(255,198,26,.28);
+  }
+  .round-title{font-family:"Segoe UI",Tahoma,"Noto Kufi Arabic",Arial,sans-serif;font-weight:900;font-size:clamp(26px,6vw,34px);margin:16px 0 6px;line-height:1.4}
+  .round-desc{color:var(--muted);font-size:17px;line-height:1.9;margin:0 auto;max-width:460px}
+  .score-big{font-family:"Segoe UI",Tahoma,"Noto Kufi Arabic",Arial,sans-serif;font-weight:900;font-size:64px;line-height:1.1;color:var(--yellow);margin:10px 0 0}
+  .score-of{color:var(--muted);font-weight:700;font-size:16px}
+  .result-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
+  .result-grid .cell{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);border-radius:16px;padding:16px 10px}
+  .result-grid .k{display:block;color:var(--muted);font-size:14px;font-weight:700}
+  .result-grid .v{display:block;font-family:"Segoe UI",Tahoma,"Noto Kufi Arabic",Arial,sans-serif;font-weight:900;font-size:26px;margin-top:4px}
+  .breakdown{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:10px;text-align:right}
+  .breakdown li{
+    display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px;
+    background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);
+    border-radius:14px;padding:12px 14px;
+  }
+  .breakdown .b-score{margin-inline-start:auto;font-family:"Segoe UI",Tahoma,"Noto Kufi Arabic",Arial,sans-serif;font-weight:900;color:var(--yellow-2);white-space:nowrap}
+  .ghost-btn{
+    width:100%;min-height:56px;margin-top:12px;border-radius:16px;
+    background:transparent;border:2px solid rgba(255,255,255,.22);color:var(--ink);
+    font-family:"Segoe UI",Tahoma,"Noto Kufi Arabic",Arial,sans-serif;font-weight:800;font-size:18px;
+  }
+  .ghost-btn:active{transform:scale(.985)}
+
+  @media (max-width:520px){
+    .levels{grid-template-columns:1fr}
+    .level{min-height:0}
+    .card{padding:18px}
+    .result-grid{grid-template-columns:1fr 1fr}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none !important}
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <!-- ======= شاشة البداية ======= -->
+  <section id="screen-start">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">ض</div>
+      <div>
+        <h1>الضاد</h1>
+        <p class="subtitle">تحدي اللغة العربية التفاعلي</p>
+      </div>
+      <p class="lede">خمسة عشر سؤالًا في أربع جولات ممتعة. أجب قبل انتهاء الوقت، واجمع أكبر عدد من النقاط — فالجولة الأخيرة نقاطها مضاعفة!</p>
+    </div>
+
+    <div class="card">
+      <label class="field-label" for="player-name">اسم المتسابق</label>
+      <input class="name-input" id="player-name" type="text" value="فارس الضاد" maxlength="30" autocomplete="off" />
+    </div>
+
+    <div class="card">
+      <span class="field-label">اختر المستوى</span>
+      <div class="levels" role="group" aria-label="اختيار المستوى">
+        <button type="button" class="level" id="level-primary" aria-pressed="true">
+          <span class="lv-name">المرحلة الابتدائية</span>
+          <span class="lv-meta">&#x200F;١٥ سؤالًا مشكولًا<br />&#x200F;٢٠ ثانية لكل سؤال</span>
+        </button>
+        <button type="button" class="level" id="level-middle" aria-pressed="false">
+          <span class="lv-name">المرحلة المتوسطة</span>
+          <span class="lv-meta">&#x200F;١٥ سؤالًا متدرّجًا<br />&#x200F;١٥ ثانية لكل سؤال</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="card">
+      <span class="field-label">جولات الضاد</span>
+      <ol class="rounds">
+        <li><span class="round-num">١</span> عالم الحروف والكلمات</li>
+        <li><span class="round-num">٢</span> المفردات والأضداد</li>
+        <li><span class="round-num">٣</span> قواعدي الصغيرة</li>
+        <li><span class="round-num">٤</span> ألغاز ومرح الضاد <span class="double">نقاط مضاعفة ×٢</span></li>
+      </ol>
+      <button type="button" class="start-btn" id="start-btn">انطلاق المسابقة</button>
+    </div>
+  </section>
+
+  <!-- ======= شاشة تقديم الجولة ======= -->
+  <section id="screen-round" class="hidden">
+    <div class="card center" style="margin-top:40px">
+      <div class="big-badge" id="round-badge">١</div>
+      <h2 class="round-title" id="round-title"></h2>
+      <p class="round-desc" id="round-desc"></p>
+      <button type="button" class="next-btn" id="round-go">ابدأ الجولة</button>
+    </div>
+  </section>
+
+  <!-- ======= شاشة الأسئلة ======= -->
+  <section id="screen-quiz" class="hidden">
+    <div class="hud">
+      <div class="pill"><span class="k">المتسابق</span><span class="v" id="hud-name">فارس الضاد</span></div>
+      <div class="pill"><span class="k">السؤال</span><span class="v" id="hud-q">١ من ١٥</span></div>
+      <div class="pill"><span class="k">النقاط</span><span class="v yellow" id="hud-score">٠</span></div>
+    </div>
+    <div class="progress" aria-hidden="true"><div id="progress-bar"></div></div>
+
+    <div class="card">
+      <div class="timer-row">
+        <div class="timer-num" id="timer-num">٢٠</div>
+        <div class="timer-track" aria-hidden="true"><div id="timer-bar"></div></div>
+      </div>
+      <span class="round-tag" id="quiz-round-tag"></span>
+      <p class="question" id="question-text"></p>
+      <div class="options" id="options"></div>
+      <div class="feedback hidden" id="feedback" aria-live="polite"></div>
+      <button type="button" class="next-btn hidden" id="next-btn">السؤال التالي</button>
+    </div>
+  </section>
+
+  <!-- ======= شاشة النتيجة ======= -->
+  <section id="screen-result" class="hidden">
+    <div class="card center" style="margin-top:24px">
+      <div class="big-badge" aria-hidden="true">ض</div>
+      <h2 class="round-title" id="result-title"></h2>
+      <p class="round-desc" id="result-msg"></p>
+      <p class="score-big" id="result-score">٠</p>
+      <p class="score-of" id="result-of"></p>
+
+      <div class="result-grid">
+        <div class="cell"><span class="k">إجابات صحيحة</span><span class="v" id="result-correct"></span></div>
+        <div class="cell"><span class="k">نسبة النجاح</span><span class="v" id="result-pct"></span></div>
+      </div>
+
+      <ul class="breakdown" id="breakdown"></ul>
+
+      <button type="button" class="start-btn" id="replay-btn">العب مرة أخرى</button>
+      <button type="button" class="ghost-btn" id="home-btn">تغيير المستوى</button>
+    </div>
+  </section>
+
+</main>
+
+<script>
+(function(){
+  "use strict";
+
+  var ROUNDS = [
+    { name: "عالم الحروف والكلمات", desc: "نبدأ رحلتنا مع الحروف: أولها وآخرها وعددها في الكلمات.", points: 10 },
+    { name: "المفردات والأضداد",    desc: "مرادفات وأضداد وجمع الكلمات… هل تعرف معانيها؟", points: 10 },
+    { name: "قواعدي الصغيرة",       desc: "اسم وفعل وفاعل ومفعول به، قواعد لغتنا الجميلة.", points: 10 },
+    { name: "ألغاز ومرح الضاد",     desc: "الجولة الأخيرة! ألغاز ممتعة، وكل إجابة صحيحة بنقاط مضاعفة.", points: 20 }
+  ];
+
+  // كل سؤال: [نص السؤال، [الإجابة الصحيحة، خيار، خيار]] — تُخلط الخيارات عند العرض
+  var QUESTIONS = {
+    primary: [
+      // الجولة ١
+      ["مَا الْحَرْفُ الْأَوَّلُ فِي كَلِمَةِ «كِتَاب»؟", ["ك", "ت", "ب"]],
+      ["كَمْ حَرْفًا فِي كَلِمَةِ «شَمْس»؟", ["\u200F٣ حُرُوف", "\u200F٤ حُرُوف", "حَرْفَان"]],
+      ["مَا الْحَرْفُ الْأَخِيرُ فِي كَلِمَةِ «مَدْرَسَة»؟", ["ة", "س", "م"]],
+      ["أَيُّ كَلِمَةٍ تَبْدَأُ بِحَرْفِ «ب»؟", ["بَاب", "قَلَم", "نُور"]],
+      // الجولة ٢
+      ["مَا ضِدُّ كَلِمَةِ «كَبِير»؟", ["صَغِير", "طَوِيل", "سَرِيع"]],
+      ["مَا مُرَادِفُ كَلِمَةِ «سَعِيد»؟", ["مَسْرُور", "حَزِين", "نَائِم"]],
+      ["مَا ضِدُّ كَلِمَةِ «فَوْق»؟", ["تَحْت", "أَمَام", "يَمِين"]],
+      ["مَا جَمْعُ كَلِمَةِ «قَلَم»؟", ["أَقْلَام", "قَلَمَان", "قَلَمَة"]],
+      // الجولة ٣
+      ["أَيُّ كَلِمَةٍ مِنَ الْكَلِمَاتِ التَّالِيَةِ هِيَ اسْمٌ؟", ["كِتَاب", "يَكْتُبُ", "فِي"]],
+      ["أَيُّ كَلِمَةٍ مِنَ الْكَلِمَاتِ التَّالِيَةِ هِيَ فِعْلٌ؟", ["يَلْعَبُ", "وَلَد", "عَلَى"]],
+      ["مَا الْمُثَنَّى مِنْ كَلِمَةِ «كِتَاب»؟", ["كِتَابَان", "كُتُب", "كِتَابَة"]],
+      ["أَكْمِلِ الْجُمْلَةَ: هٰذَا … جَمِيلٌ", ["وَلَدٌ", "بِنْتٌ", "شَجَرَةٌ"]],
+      // الجولة ٤
+      ["لَهُ أَسْنَانٌ وَلَا يَعَضُّ، فَمَا هُوَ؟", ["الْمِشْط", "الْكَلْب", "السِّكِّين"]],
+      ["لَهَا عَيْنٌ وَاحِدَةٌ وَلَا تَرَى، فَمَا هِيَ؟", ["الْإِبْرَة", "الْبُومَة", "النَّجْمَة"]],
+      ["مَا الشَّيْءُ الَّذِي يَزْدَادُ كُلَّمَا أَخَذْتَ مِنْهُ؟", ["الْحُفْرَة", "الْمَال", "الْكِتَاب"]]
+    ],
+    middle: [
+      // الجولة ١
+      ["كم عدد حروف الهجاء العربية؟", ["\u200F٢٨ حرفًا", "\u200F٢٦ حرفًا", "\u200F٣٠ حرفًا"]],
+      ["أيُّ كلمة تبدأ بهمزة وصل؟", ["اِستمع", "أكرم", "إيمان"]],
+      ["ما الحرف الذي يُكتب ولا يُنطق في كلمة «الشمس»؟", ["اللام", "الشين", "الميم"]],
+      ["أيُّ كلمة فيها حرف مشدَّد؟", ["مُعلِّم", "كتاب", "قلم"]],
+      // الجولة ٢
+      ["ما مرادف كلمة «شجاع»؟", ["مِقدام", "جبان", "هادئ"]],
+      ["ما ضدّ كلمة «الصدق»؟", ["الكذب", "الأمانة", "الوفاء"]],
+      ["ما جمع كلمة «رجل»؟", ["رجال", "رجلان", "أرجل"]],
+      ["ما معنى كلمة «الغيث»؟", ["المطر", "الريح", "البرق"]],
+      // الجولة ٣
+      ["ما الفاعل في جملة «كتبَ الطالبُ الدرسَ»؟", ["الطالب", "الدرس", "كتب"]],
+      ["ما علامة رفع المثنى؟", ["الألف", "الواو", "الضمة"]],
+      ["أيُّ جملة من الجمل التالية جملة اسمية؟", ["العلمُ نورٌ", "ذهبَ الولدُ", "يلعبُ الطفلُ"]],
+      ["ما المفعول به في جملة «قرأتُ القصةَ»؟", ["القصة", "قرأتُ", "التاء"]],
+      // الجولة ٤
+      ["شيء كلما زاد نقص، فما هو؟", ["العُمر", "المال", "العِلم"]],
+      ["له قلب ولا ينبض، فما هو؟", ["الخسّ", "الإنسان", "الطائر"]],
+      ["ما الشيء الذي أمامك دائمًا ولا تراه؟", ["المستقبل", "الماضي", "الحاضر"]]
+    ]
+  };
+
+  var LEVELS = {
+    primary: { label: "المرحلة الابتدائية", seconds: 20 },
+    middle:  { label: "المرحلة المتوسطة",  seconds: 15 }
+  };
+  var ROUND_SIZES = [4, 4, 4, 3]; // مجموعها ١٥
+  var LETTERS = ["أ", "ب", "ج"];
+  var AR_DIGITS = "٠١٢٣٤٥٦٧٨٩";
+
+  function ar(n){ return String(n).replace(/[0-9]/g, function(d){ return AR_DIGITS[+d]; }); }
+  function $(id){ return document.getElementById(id); }
+  function shuffle(arr){
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--){
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  var state = {
+    level: "primary",
+    name: "فارس الضاد",
+    questions: [],   // {text, options:[{text, correct}], round}
+    index: 0,
+    score: 0,
+    correct: 0,
+    roundScore: [0,0,0,0],
+    roundCorrect: [0,0,0,0],
+    timerId: null,
+    timeLeft: 0,
+    answered: false
+  };
+
+  var screens = { start: $("screen-start"), round: $("screen-round"), quiz: $("screen-quiz"), result: $("screen-result") };
+  function show(name){
+    Object.keys(screens).forEach(function(k){ screens[k].classList.toggle("hidden", k !== name); });
+    window.scrollTo(0, 0);
+  }
+
+  /* ---- اختيار المستوى ---- */
+  function setLevel(level){
+    state.level = level;
+    $("level-primary").setAttribute("aria-pressed", level === "primary" ? "true" : "false");
+    $("level-middle").setAttribute("aria-pressed", level === "middle" ? "true" : "false");
+  }
+  $("level-primary").addEventListener("click", function(){ setLevel("primary"); });
+  $("level-middle").addEventListener("click", function(){ setLevel("middle"); });
+
+  /* ---- بدء المسابقة ---- */
+  function buildQuestions(){
+    var raw = QUESTIONS[state.level];
+    var out = [], pos = 0;
+    ROUND_SIZES.forEach(function(size, round){
+      for (var i = 0; i < size; i++){
+        var q = raw[pos++];
+        var opts = q[1].map(function(text, idx){ return { text: text, correct: idx === 0 }; });
+        out.push({ text: q[0], options: shuffle(opts), round: round });
+      }
+    });
+    return out;
+  }
+
+  function startGame(){
+    var name = $("player-name").value.trim();
+    state.name = name || "فارس الضاد";
+    state.questions = buildQuestions();
+    state.index = 0;
+    state.score = 0;
+    state.correct = 0;
+    state.roundScore = [0,0,0,0];
+    state.roundCorrect = [0,0,0,0];
+    showRoundIntro(0);
+  }
+
+  function showRoundIntro(round){
+    stopTimer();
+    $("round-badge").textContent = ar(round + 1);
+    $("round-title").textContent = "الجولة " + ar(round + 1) + ": " + ROUNDS[round].name;
+    var pts = ROUNDS[round].points;
+    $("round-desc").textContent = ROUNDS[round].desc + " كل إجابة صحيحة بـ" + ar(pts) + " نقطة، والوقت " + ar(LEVELS[state.level].seconds) + " ثانية لكل سؤال.";
+    $("round-go").textContent = round === 0 ? "ابدأ الجولة الأولى" : "تابع إلى الجولة " + ar(round + 1);
+    show("round");
+  }
+
+  /* ---- عرض السؤال ---- */
+  function renderQuestion(){
+    var q = state.questions[state.index];
+    state.answered = false;
+    show("quiz");
+
+    $("hud-name").textContent = state.name;
+    $("hud-q").textContent = ar(state.index + 1) + " من " + ar(state.questions.length);
+    $("hud-score").textContent = ar(state.score);
+    $("progress-bar").style.width = (state.index / state.questions.length * 100) + "%";
+    $("quiz-round-tag").textContent = "الجولة " + ar(q.round + 1) + ": " + ROUNDS[q.round].name +
+      (ROUNDS[q.round].points > 10 ? " — نقاط مضاعفة ×٢" : "");
+    $("question-text").textContent = q.text;
+
+    var box = $("options");
+    box.innerHTML = "";
+    q.options.forEach(function(opt, i){
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "option";
+      var letter = document.createElement("span");
+      letter.className = "letter";
+      letter.textContent = LETTERS[i];
+      var label = document.createElement("span");
+      label.textContent = opt.text;
+      btn.appendChild(letter);
+      btn.appendChild(label);
+      btn.addEventListener("click", function(){ answer(btn, opt); });
+      box.appendChild(btn);
+    });
+
+    $("feedback").className = "feedback hidden";
+    $("feedback").textContent = "";
+    $("next-btn").classList.add("hidden");
+
+    startTimer();
+  }
+
+  /* ---- المؤقّت ---- */
+  function startTimer(){
+    stopTimer();
+    var total = LEVELS[state.level].seconds;
+    state.timeLeft = total;
+    paintTimer(total);
+    var startedAt = Date.now();
+    state.timerId = setInterval(function(){
+      var elapsed = (Date.now() - startedAt) / 1000;
+      state.timeLeft = Math.max(0, total - elapsed);
+      paintTimer(total);
+      if (state.timeLeft <= 0){
+        stopTimer();
+        answer(null, null); // انتهى الوقت
+      }
+    }, 100);
+  }
+  function paintTimer(total){
+    var secs = Math.ceil(state.timeLeft);
+    var num = $("timer-num"), bar = $("timer-bar");
+    num.textContent = ar(secs);
+    bar.style.width = (state.timeLeft / total * 100) + "%";
+    var low = secs <= 5;
+    num.classList.toggle("low", low);
+    bar.classList.toggle("low", low);
+  }
+  function stopTimer(){
+    if (state.timerId){ clearInterval(state.timerId); state.timerId = null; }
+  }
+
+  /* ---- الإجابة ---- */
+  function answer(clickedBtn, chosen){
+    if (state.answered) return;
+    state.answered = true;
+    stopTimer();
+
+    var q = state.questions[state.index];
+    var correctText = "";
+    q.options.forEach(function(o){ if (o.correct) correctText = o.text; });
+
+    var buttons = $("options").children;
+    for (var i = 0; i < buttons.length; i++){
+      buttons[i].disabled = true;
+      if (q.options[i].correct) buttons[i].classList.add("correct");
+      else if (buttons[i] === clickedBtn) buttons[i].classList.add("wrong");
+      else buttons[i].classList.add("dim");
+    }
+
+    var fb = $("feedback");
+    var isCorrect = !!(chosen && chosen.correct);
+    if (isCorrect){
+      var pts = ROUNDS[q.round].points;
+      state.score += pts;
+      state.correct += 1;
+      state.roundScore[q.round] += pts;
+      state.roundCorrect[q.round] += 1;
+      fb.className = "feedback ok";
+      fb.innerHTML = "أحسنت يا " + escapeHtml(state.name) + "! إجابة صحيحة <span class=\"pts\">+" + ar(pts) + " نقطة</span>";
+    } else if (!chosen){
+      fb.className = "feedback bad";
+      fb.textContent = "انتهى الوقت! الإجابة الصحيحة هي: «" + correctText + "»";
+    } else {
+      fb.className = "feedback bad";
+      fb.textContent = "إجابة غير صحيحة. الإجابة الصحيحة هي: «" + correctText + "»";
+    }
+    $("hud-score").textContent = ar(state.score);
+    $("progress-bar").style.width = ((state.index + 1) / state.questions.length * 100) + "%";
+
+    var isLast = state.index === state.questions.length - 1;
+    $("next-btn").textContent = isLast ? "عرض النتيجة" : "السؤال التالي";
+    $("next-btn").classList.remove("hidden");
+  }
+
+  function escapeHtml(s){
+    return s.replace(/[&<>"']/g, function(c){
+      return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c];
+    });
+  }
+
+  /* ---- التنقّل ---- */
+  $("next-btn").addEventListener("click", function(){
+    var current = state.questions[state.index];
+    if (state.index >= state.questions.length - 1){
+      showResult();
+      return;
+    }
+    state.index += 1;
+    var next = state.questions[state.index];
+    if (next.round !== current.round) showRoundIntro(next.round);
+    else renderQuestion();
+  });
+
+  $("round-go").addEventListener("click", renderQuestion);
+  $("start-btn").addEventListener("click", startGame);
+  $("replay-btn").addEventListener("click", startGame);
+  $("home-btn").addEventListener("click", function(){ stopTimer(); show("start"); });
+
+  /* ---- النتيجة ---- */
+  function showResult(){
+    stopTimer();
+    var total = state.questions.length;
+    var maxScore = ROUNDS.reduce(function(sum, r, i){ return sum + r.points * ROUND_SIZES[i]; }, 0);
+    var pct = Math.round(state.correct / total * 100);
+
+    var title, msg;
+    if (state.correct === total){
+      title = "بطل الضاد بلا منازع!";
+      msg = "علامة كاملة يا " + state.name + "، أجبت عن كل الأسئلة إجابة صحيحة.";
+    } else if (pct >= 80){
+      title = "رائع يا " + state.name + "!";
+      msg = "أداء ممتاز في " + LEVELS[state.level].label + "، لغتك العربية قوية.";
+    } else if (pct >= 50){
+      title = "أحسنت يا " + state.name + "!";
+      msg = "نتيجة جيدة، ومع قليل من التدريب ستصل إلى القمة.";
+    } else {
+      title = "محاولة طيبة يا " + state.name;
+      msg = "كل بطل يبدأ بخطوة، جرّب مرة أخرى وستتحسن نتيجتك.";
+    }
+
+    $("result-title").textContent = title;
+    $("result-msg").textContent = msg;
+    $("result-score").textContent = ar(state.score);
+    $("result-of").textContent = "نقطة من أصل " + ar(maxScore) + " — " + LEVELS[state.level].label;
+    $("result-correct").textContent = ar(state.correct) + " من " + ar(total);
+    $("result-pct").textContent = ar(pct) + "٪";
+
+    var list = $("breakdown");
+    list.innerHTML = "";
+    ROUNDS.forEach(function(r, i){
+      var li = document.createElement("li");
+      var num = document.createElement("span");
+      num.className = "round-num";
+      num.textContent = ar(i + 1);
+      var name = document.createElement("span");
+      name.textContent = r.name + " (" + ar(state.roundCorrect[i]) + " من " + ar(ROUND_SIZES[i]) + " صحيحة)";
+      var sc = document.createElement("span");
+      sc.className = "b-score";
+      sc.textContent = ar(state.roundScore[i]) + " نقطة";
+      li.appendChild(num);
+      li.appendChild(name);
+      li.appendChild(sc);
+      list.appendChild(li);
+    });
+
+    show("result");
+  }
+})();
+</script>
+</body>
+</html>
