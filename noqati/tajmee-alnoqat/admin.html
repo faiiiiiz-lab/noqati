@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لوحة تحكم تجميع النقاط</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:linear-gradient(160deg,#04152c,#0a2a4d 60%,#123a63);color:#eef5ff;min-height:100vh;padding:14px}
+.wrap{max-width:980px;margin:0 auto}
+.brand{text-align:center;color:#f5c542;font-weight:bold;margin:6px 0 12px}
+.panel{background:#071f3dcc;border:1px solid #2c5a86;border-radius:20px;padding:18px;margin-bottom:14px;box-shadow:0 12px 34px #0008}
+h1{margin:0 0 4px;font-size:28px;text-align:center}
+.sub{text-align:center;color:#c8d8eb;margin:0 0 16px}
+.status{text-align:center;font-size:20px;font-weight:bold;padding:12px;border-radius:14px;margin-bottom:14px}
+.status.open{background:#073f34;border:1px solid #20bf85;color:#8fffd1}
+.status.closed{background:#4a1d2a;border:1px solid #f15d72;color:#ffc0c8}
+.status.unknown{background:#173c60;border:1px solid #3778ab;color:#d7e8fa}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+button{flex:1;min-width:150px;border:0;border-radius:14px;padding:14px;font-size:17px;font-weight:bold;cursor:pointer;font-family:inherit}
+.open-btn{background:linear-gradient(90deg,#20bf85,#20d79a);color:#04241a}
+.close-btn{background:linear-gradient(90deg,#f15d72,#ff5968);color:#fff}
+.ghost{background:#173c60;color:#eef5ff;border:1px solid #3778ab}
+.danger{background:#3a1420;color:#ffc0c8;border:1px solid #f15d72}
+button:disabled{opacity:.45;cursor:default}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px}
+.stat{background:#04152c;border:1px solid #3778ab;border-radius:14px;padding:12px;text-align:center}
+.stat b{display:block;font-size:26px;color:#f5c542}
+.stat span{color:#c8d8eb;font-size:13px}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+input,select{flex:1;min-width:160px;padding:12px;border-radius:12px;border:1px solid #3778ab;background:#04152c;color:#eef5ff;font-size:15px;font-family:inherit}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:10px 8px;border-bottom:1px solid #2c5a86;text-align:right;vertical-align:top}
+th{color:#f5c542}
+.score{font-weight:bold;color:#ffe16a;white-space:nowrap}
+.time{color:#c8d8eb;font-size:13px;white-space:nowrap}
+details{margin-top:4px}
+summary{cursor:pointer;color:#8fd0ff;font-size:13px}
+.ans{font-size:13px;line-height:1.9;color:#d7e8fa;border-top:1px dashed #2c5a86;padding-top:6px;margin-top:6px}
+.ok{color:#8fffd1}.bad{color:#ffc0c8}
+.empty{text-align:center;color:#c8d8eb;padding:22px}
+.note{text-align:center;color:#9db8d4;font-size:13px;line-height:1.9}
+.live{text-align:center;color:#8fffd1;font-size:13px;margin-top:10px}
+@media(max-width:600px){th:nth-child(4),td:nth-child(4){display:none}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="brand">🏆 برنامج نقاطي · تجميع النقاط</div>
+
+<section class="panel">
+<h1>لوحة التحكم</h1>
+<p class="sub">فتح المسابقة وإقفالها، واستقبال إجابات الطلاب مباشرة</p>
+<div id="statusBox" class="status unknown">جارٍ التحقق من حالة المسابقة…</div>
+<div class="btns">
+<button id="openBtn" class="open-btn">فتح المسابقة ▶</button>
+<button id="closeBtn" class="close-btn">إقفال المسابقة 🔒</button>
+</div>
+<div class="live" id="liveNote">تتحدث القائمة تلقائيًا كل ٥ ثوانٍ</div>
+</section>
+
+<section class="panel">
+<div class="stats">
+<div class="stat"><b id="statStudents">٠</b><span>طالب شارك</span></div>
+<div class="stat"><b id="statAttempts">٠</b><span>محاولة</span></div>
+<div class="stat"><b id="statPerfect">٠</b><span>حصلوا على ٥/٥</span></div>
+<div class="stat"><b id="statAvg">٠</b><span>متوسط أعلى نتيجة</span></div>
+</div>
+<div class="filters">
+<input id="search" type="search" placeholder="ابحث باسم الطالب…">
+<select id="gradeFilter">
+<option value="">كل الصفوف</option>
+<option>الرابع الابتدائي</option><option>الخامس الابتدائي</option><option>السادس الابتدائي</option>
+<option>الأول المتوسط</option><option>الثاني المتوسط</option><option>الثالث المتوسط</option>
+</select>
+</div>
+<div id="listBox"><div class="empty">جارٍ تحميل النتائج…</div></div>
+<div class="btns" style="margin-top:14px">
+<button id="exportBtn" class="ghost">تصدير النتائج CSV ⬇</button>
+<button id="clearBtn" class="danger">مسح كل النتائج 🗑</button>
+</div>
+<p class="note">يُعرض لكل طالب أعلى نتيجة حققها وعدد محاولاته، وتفاصيل إجابات آخر محاولة.<br>
+رابط هذه الصفحة لك وحدك، لا ترسله إلى الطلاب.</p>
+</section>
+</div>
+
+<script>
+const SUPABASE_URL="https://apfyqlshgnocvbinosmb.supabase.co";
+const SUPABASE_KEY="sb_publishable_Hj9e3pyLlnLIj49naDxHjg_S-cTFE38";
+let allRows=[],isOpen=null;
+
+async function api(path,options={}){
+  return fetch(SUPABASE_URL+"/rest/v1/"+path,{...options,headers:{
+    "apikey":SUPABASE_KEY,"Authorization":"Bearer "+SUPABASE_KEY,
+    "Content-Type":"application/json",...(options.headers||{})}});
+}
+function esc(t){return String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function arNum(n){return Number(n).toLocaleString("ar-EG");}
+
+function aggregate(rows){
+  const map=new Map();
+  for(const r of rows){
+    const k=r.student+"|"+r.grade;
+    if(!map.has(k))map.set(k,{student:r.student,grade:r.grade,best:r.score,attempts:0,last:r});
+    const a=map.get(k);
+    a.attempts++;
+    if(r.score>a.best)a.best=r.score;
+    if(new Date(r.created_at)>=new Date(a.last.created_at))a.last=r;
+  }
+  return [...map.values()].sort((x,y)=>y.best-x.best||new Date(y.last.created_at)-new Date(x.last.created_at));
+}
+
+async function loadStatus(){
+  try{
+    const res=await api("noqat_settings?id=eq.1&select=is_open");
+    if(!res.ok)throw new Error(res.status);
+    const rows=await res.json();
+    isOpen=rows.length?rows[0].is_open===true:null;
+  }catch(e){isOpen=null;}
+  renderStatus();
+}
+function renderStatus(){
+  const box=document.getElementById("statusBox");
+  document.getElementById("openBtn").disabled=isOpen===true;
+  document.getElementById("closeBtn").disabled=isOpen===false;
+  if(isOpen===true){box.className="status open";box.textContent="🟢 المسابقة مفتوحة الآن، والطلاب يستطيعون المشاركة";}
+  else if(isOpen===false){box.className="status closed";box.textContent="🔒 المسابقة مقفلة، والطلاب لا يستطيعون المشاركة";}
+  else{box.className="status unknown";box.textContent="تعذر الاتصال، تحقق من الإنترنت أو من تنفيذ كود SQL";}
+}
+async function setOpen(value){
+  const btn=value?document.getElementById("openBtn"):document.getElementById("closeBtn");
+  btn.disabled=true;
+  try{
+    const res=await api("noqat_settings?id=eq.1",{method:"PATCH",headers:{"Prefer":"return=minimal"},
+      body:JSON.stringify({is_open:value})});
+    if(!res.ok)throw new Error(res.status);
+    isOpen=value;renderStatus();
+  }catch(e){alert("تعذر تغيير حالة المسابقة. تحقق من الاتصال ثم حاول مجددًا.");renderStatus();}
+}
+document.getElementById("openBtn").onclick=()=>setOpen(true);
+document.getElementById("closeBtn").onclick=()=>setOpen(false);
+
+async function loadResults(){
+  try{
+    const res=await api("noqat_results?select=student,grade,score,max_score,answers,created_at&order=created_at.desc&limit=1000");
+    if(!res.ok)throw new Error(res.status);
+    allRows=await res.json();
+    renderResults();
+    document.getElementById("liveNote").textContent="آخر تحديث: "+new Date().toLocaleTimeString("ar-EG")+" · تتحدث القائمة تلقائيًا كل ٥ ثوانٍ";
+  }catch(e){
+    document.getElementById("listBox").innerHTML='<div class="empty">تعذر تحميل النتائج. تأكد من تنفيذ كود SQL في Supabase.</div>';
+  }
+}
+function renderResults(){
+  const agg=aggregate(allRows);
+  document.getElementById("statStudents").textContent=arNum(agg.length);
+  document.getElementById("statAttempts").textContent=arNum(allRows.length);
+  document.getElementById("statPerfect").textContent=arNum(agg.filter(a=>a.best===5).length);
+  document.getElementById("statAvg").textContent=agg.length?
+    (agg.reduce((s,a)=>s+a.best,0)/agg.length).toLocaleString("ar-EG",{maximumFractionDigits:1}):"٠";
+  const q=document.getElementById("search").value.trim();
+  const g=document.getElementById("gradeFilter").value;
+  const shown=agg.filter(a=>(!q||a.student.includes(q))&&(!g||a.grade===g));
+  const box=document.getElementById("listBox");
+  if(!shown.length){box.innerHTML='<div class="empty">لا توجد نتائج بعد. افتح المسابقة وستصل إجابات الطلاب هنا مباشرة.</div>';return;}
+  let html="<table><thead><tr><th>الطالب</th><th>الصف</th><th>أعلى نتيجة</th><th>المحاولات</th><th>آخر مشاركة</th></tr></thead><tbody>";
+  for(const a of shown){
+    const when=new Date(a.last.created_at).toLocaleString("ar-EG",{day:"numeric",month:"numeric",hour:"numeric",minute:"2-digit"});
+    const answers=Array.isArray(a.last.answers)?a.last.answers:[];
+    const details=answers.length?`<details><summary>عرض إجابات آخر محاولة (${arNum(a.last.score)}/٥)</summary>`+
+      answers.map((x,i)=>`<div class="ans">${arNum(i+1)}. ${esc(x.question)}<br>`+
+        (x.timeout?'<span class="bad">انتهى الوقت ⏰</span>':
+         x.correct?`<span class="ok">إجابته: ${esc(x.selected)} ✓</span>`:
+         `<span class="bad">إجابته: ${esc(x.selected)} ✕</span> · الصحيحة: ${esc(x.correctAnswer)}`)+"</div>").join("")+"</details>":"";
+    html+=`<tr><td>${esc(a.student)}${details}</td><td>${esc(a.grade)}</td>`+
+      `<td class="score">${arNum(a.best)} / ٥ ${a.best===5?"⭐":""}</td>`+
+      `<td>${arNum(a.attempts)}</td><td class="time">${when}</td></tr>`;
+  }
+  box.innerHTML=html+"</tbody></table>";
+}
+document.getElementById("search").oninput=renderResults;
+document.getElementById("gradeFilter").onchange=renderResults;
+
+document.getElementById("clearBtn").onclick=async()=>{
+  if(!confirm("سيتم حذف كل نتائج الطلاب نهائيًا لبدء جولة جديدة. هل أنت متأكد؟"))return;
+  try{
+    const res=await api("noqat_results?id=gte.0",{method:"DELETE",headers:{"Prefer":"return=minimal"}});
+    if(!res.ok)throw new Error(res.status);
+    allRows=[];renderResults();alert("تم مسح النتائج.");
+  }catch(e){alert("تعذر مسح النتائج. حاول مجددًا.");}
+};
+document.getElementById("exportBtn").onclick=()=>{
+  const agg=aggregate(allRows);
+  const lines=[["الطالب","الصف","أعلى نتيجة","من","عدد المحاولات","آخر مشاركة"].join(",")];
+  for(const a of agg)lines.push([`"${a.student}"`,`"${a.grade}"`,a.best,5,a.attempts,
+    `"${new Date(a.last.created_at).toLocaleString("ar-EG")}"`].join(","));
+  const blob=new Blob(["\uFEFF"+lines.join("\n")],{type:"text/csv;charset=utf-8"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download="نتائج-تجميع-النقاط.csv";a.click();URL.revokeObjectURL(a.href);
+};
+
+loadStatus();loadResults();
+setInterval(()=>{loadStatus();loadResults();},5000);
+</script>
+</body>
+</html>
