@@ -263,7 +263,7 @@ function startTimer(){
    stopTimer();answers[index]={selected:null,correct:false,timeout:true};
    document.querySelectorAll(".choice").forEach((b,k)=>{b.disabled=true;if(questions[index]&&k===questions[index].c)b.classList.add("correct")});
    const f=document.getElementById("feedback");f.className="feedback bad";f.textContent="انتهى الوقت! لم تُحتسب نقطة لهذا السؤال.";
-   const next=document.getElementById("nextBtn");next.classList.remove("hidden");next.textContent=index===4?"عرض النتيجة النهائية　🏆":"السؤال التالي　←";
+   const next=document.getElementById("nextBtn");if(index===4){next.classList.add("hidden");setTimeout(()=>{index++;renderResult();},1400);}else{next.classList.remove("hidden");next.textContent="السؤال التالي　←";}
   }
  },1000);
 }
@@ -402,13 +402,13 @@ if(openNow!==true){alert("تعذر التحقق من حالة المسابقة. 
  const officialName=findOfficialStudent(typedName,grade);
  if(!officialName){alert("الاسم غير مطابق لقائمة الطلاب في هذا الصف. تأكد من الصف واكتب أول ثلاثة أجزاء من اسمك كما هي في الكشف.");studentInput.focus();return}
  student=officialName;
- if(localStorage.getItem("noqat_done")==="1"){alert("لقد شاركت من هذا الجهاز من قبل، والمشاركة محاولة واحدة فقط لكل طالب.");return}
+ if(localStorage.getItem("noqat_done")==="1"){alert("لقد شاركت سابقًا ولا يمكنك المشاركة مرة أخرى.");return}
  const attempts=await countAttempts(student,grade);
  if(attempts===null){alert("تعذر التحقق من مشاركتك السابقة. تأكد من الاتصال بالإنترنت ثم حاول مجددًا.");return}
- if(attempts>=1){alert("لقد شاركت من قبل، والمشاركة محاولة واحدة فقط لكل طالب.");return}
+ if(attempts>=1){alert("لقد شاركت سابقًا ولا يمكنك المشاركة مرة أخرى.");return}
  const deviceAttempts=await countDeviceAttempts();
- if(deviceAttempts===null){alert("تعذر التحقق من هذا الجهاز. تأكد من الاتصال بالإنترنت ثم حاول مجددًا.");return}
- if(deviceAttempts>=1){alert("لقد تمت المشاركة من هذا الجهاز من قبل، والمشاركة محاولة واحدة فقط.");return}
+ if(deviceAttempts===null){alert("تعذر التحقق من مشاركتك السابقة. تأكد من الاتصال بالإنترنت ثم حاول مجددًا.");return}
+ if(deviceAttempts>=1){alert("لقد شاركت سابقًا ولا يمكنك المشاركة مرة أخرى.");return}
  questions=pickQuestions(grade);
  if(questions.length<5){alert("لا توجد خمسة أسئلة كافية لهذا الصف في البنك الحالي.");return}
  index=0;score=0;answers=[];resultSent=false;resultSending=false;renderQuestion();show("quiz");
@@ -452,7 +452,7 @@ function choose(j,btn){
  }
  const f=document.getElementById("feedback");f.className="feedback "+(correct?"good":"bad");
  f.textContent=correct?"إجابة صحيحة! أحسنت، حصلت على نقطة.":"ليست الإجابة الصحيحة، لا بأس! أكمل لتحصل على نقاط أخرى.";
- const next=document.getElementById("nextBtn");next.classList.remove("hidden");next.textContent=index===4?"عرض النتيجة النهائية　🏆":"السؤال التالي　←";
+ const next=document.getElementById("nextBtn");if(index===4){next.classList.add("hidden");setTimeout(()=>{index++;renderResult();},1400);}else{next.classList.remove("hidden");next.textContent="السؤال التالي　←";}
 }
 document.getElementById("nextBtn").onclick=()=>{
  if(answers[index]===undefined)return;
