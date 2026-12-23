@@ -402,7 +402,7 @@ if(openNow!==true){alert("تعذر التحقق من حالة المسابقة. 
  const officialName=findOfficialStudent(typedName,grade);
  if(!officialName){alert("الاسم غير مطابق لقائمة الطلاب في هذا الصف. تأكد من الصف واكتب أول ثلاثة أجزاء من اسمك كما هي في الكشف.");studentInput.focus();return}
  student=officialName;
- if(localStorage.getItem("noqat_done")==="1"){alert("لقد شاركت سابقًا ولا يمكنك المشاركة مرة أخرى.");return}
+ if(currentRound && localStorage.getItem("noqat_done_round")===currentRound){alert("لقد شاركت سابقًا ولا يمكنك المشاركة مرة أخرى.");return}
  const attempts=await countAttempts(student,grade);
  if(attempts===null){alert("تعذر التحقق من مشاركتك السابقة. تأكد من الاتصال بالإنترنت ثم حاول مجددًا.");return}
  if(attempts>=1){alert("لقد شاركت سابقًا ولا يمكنك المشاركة مرة أخرى.");return}
@@ -474,14 +474,16 @@ document.getElementById("reviewBtn").onclick=()=>document.getElementById("summar
 // ---- Supabase: حالة المسابقة وإرسال النتيجة إلى لوحة التحكم ----
 const SUPABASE_URL="https://apfyqlshgnocvbinosmb.supabase.co";
 const SUPABASE_KEY="sb_publishable_Hj9e3pyLlnLIj49naDxHjg_S-cTFE38";
+let currentRound=null;
 async function supabaseFetch(path,options={}){
 return fetch(SUPABASE_URL+"/rest/v1/"+path,{...options,headers:{"apikey":SUPABASE_KEY,"Authorization":"Bearer "+SUPABASE_KEY,"Content-Type":"application/json",...(options.headers||{})}});
 }
 async function checkCompetitionOpen(){
 try{
-const res=await supabaseFetch("noqat_settings?id=eq.1&select=is_open");
+const res=await supabaseFetch("noqat_settings?id=eq.1&select=is_open,round_id");
 if(!res.ok)return null;
 const rows=await res.json();
+if(rows.length)currentRound=String(rows[0].round_id||"1");
 return rows.length?rows[0].is_open===true:null;
 }catch(err){return null;}
 }
@@ -519,7 +521,7 @@ return {question:q.q,selected:(a.selected===null||a.selected===undefined)?null:q
 });
 const res=await supabaseFetch("noqat_results",{method:"POST",headers:{"Prefer":"return=minimal"},body:JSON.stringify({student:student,grade:grade,score:score,max_score:5,answers:answerDetails,device_id:deviceId()})});
 if(!res.ok)throw new Error("insert failed "+res.status);
-resultSent=true;localStorage.setItem("noqat_done","1");
+resultSent=true;localStorage.setItem("noqat_done_round",currentRound||"1");localStorage.removeItem("noqat_done");
 status.textContent="تم إرسال نتيجتك إلى المعلم. ويُحتفظ بأعلى نتيجة حققتها.";
 }catch(err){
 status.textContent="تعذر إرسال النتيجة؛ قد تكون المسابقة أُقفلت أو الاتصال ضعيفًا. اضغط إعادة الإرسال.";

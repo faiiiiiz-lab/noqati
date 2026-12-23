@@ -186,7 +186,10 @@ document.getElementById("clearBtn").onclick=async()=>{
   try{
     const res=await api("noqat_results?id=gte.0",{method:"DELETE",headers:{"Prefer":"return=minimal"}});
     if(!res.ok)throw new Error(res.status);
-    allRows=[];renderResults();alert("تم مسح النتائج.");
+    const res2=await api("noqat_settings?id=eq.1",{method:"PATCH",headers:{"Prefer":"return=minimal"},
+      body:JSON.stringify({round_id:String(Date.now())})});
+    if(!res2.ok)throw new Error(res2.status);
+    allRows=[];renderResults();alert("تم مسح النتائج وتصفير المشاركات، ويستطيع الطلاب المشاركة من جديد.");
   }catch(e){alert("تعذر مسح النتائج. حاول مجددًا.");}
 };
 document.getElementById("exportBtn").onclick=()=>{
