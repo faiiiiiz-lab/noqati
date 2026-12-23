@@ -46,8 +46,8 @@ button:active{transform:scale(.98)}button:disabled{opacity:.5;cursor:not-allowed
 .question{font-size:20px;line-height:1.8;margin:0 0 15px}
 .question-visual{font-size:38px;text-align:center;background:linear-gradient(130deg,#0c4c7e,#0a2447);border:1px solid #2a6b9f;border-radius:16px;padding:8px;margin-bottom:10px}
 .choices{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.choice{background:#0b2d50;border:1px solid #3c6f99;color:white;padding:10px 8px;border-radius:12px;min-height:44px;line-height:1.4}
-.choice:hover{filter:brightness(1.2)}.choice.selected{background:#0a71c7;border-color:#55c9ff}.choice.correct{background:#086b49;border-color:#35e6a3}.choice.wrong{background:#762a3c;border-color:#ff8792}
+.choice{position:relative;background:#0b2d50;border:2px solid #3c6f99;color:white;padding:10px 38px 10px 8px;border-radius:12px;min-height:48px;line-height:1.4;font-family:inherit}
+.choice:hover{filter:brightness(1.2)}.choice.selected{background:#0a71c7;border-color:#55c9ff}.choice.correct{background:#064e33;border:3px solid #22c55e;color:#bbf7d0;font-weight:bold}.choice.wrong{background:#5f1220;border:3px solid #ef4444;color:#fecaca;font-weight:bold}.choice.correct::after{content:"✓";position:absolute;inset-inline-end:10px;top:50%;transform:translateY(-50%);width:26px;height:26px;line-height:26px;border-radius:50%;background:#22c55e;color:#052e16;font-size:18px;font-weight:900;text-align:center}.choice.wrong::after{content:"✕";position:absolute;inset-inline-end:10px;top:50%;transform:translateY(-50%);width:26px;height:26px;line-height:26px;border-radius:50%;background:#ef4444;color:#fff;font-size:17px;font-weight:900;text-align:center}
 .feedback{margin-top:14px;border-radius:13px;padding:13px;text-align:center;line-height:1.8;font-weight:bold}
 .feedback.good{background:#073f34;border:1px solid #20bf85;color:#8fffd1;animation:popFeedback .38s cubic-bezier(.2,1.6,.4,1)}.feedback.bad{background:#4a1d2a;border:1px solid #f15d72;color:#ffc0c8;animation:shakeFeedback .38s ease}
 .choice.correct{animation:correctPulse .62s ease}.choice.wrong{animation:wrongShake .42s ease}
@@ -261,7 +261,7 @@ function startTimer(){
   if(timeLeft>0) playTimerSound(timeLeft<=5);
   if(timeLeft<=0){
    stopTimer();answers[index]={selected:null,correct:false,timeout:true};
-   document.querySelectorAll(".choice").forEach(b=>b.disabled=true);
+   document.querySelectorAll(".choice").forEach((b,k)=>{b.disabled=true;if(questions[index]&&k===questions[index].c)b.classList.add("correct")});
    const f=document.getElementById("feedback");f.className="feedback bad";f.textContent="انتهى الوقت! لم تُحتسب نقطة لهذا السؤال.";
    const next=document.getElementById("nextBtn");next.classList.remove("hidden");next.textContent=index===4?"عرض النتيجة النهائية　🏆":"السؤال التالي　←";
   }
@@ -402,6 +402,13 @@ if(openNow!==true){alert("تعذر التحقق من حالة المسابقة. 
  const officialName=findOfficialStudent(typedName,grade);
  if(!officialName){alert("الاسم غير مطابق لقائمة الطلاب في هذا الصف. تأكد من الصف واكتب أول ثلاثة أجزاء من اسمك كما هي في الكشف.");studentInput.focus();return}
  student=officialName;
+ if(localStorage.getItem("noqat_done")==="1"){alert("لقد شاركت من هذا الجهاز من قبل، والمشاركة محاولة واحدة فقط لكل طالب.");return}
+ const attempts=await countAttempts(student,grade);
+ if(attempts===null){alert("تعذر التحقق من مشاركتك السابقة. تأكد من الاتصال بالإنترنت ثم حاول مجددًا.");return}
+ if(attempts>=1){alert("لقد شاركت من قبل، والمشاركة محاولة واحدة فقط لكل طالب.");return}
+ const deviceAttempts=await countDeviceAttempts();
+ if(deviceAttempts===null){alert("تعذر التحقق من هذا الجهاز. تأكد من الاتصال بالإنترنت ثم حاول مجددًا.");return}
+ if(deviceAttempts>=1){alert("لقد تمت المشاركة من هذا الجهاز من قبل، والمشاركة محاولة واحدة فقط.");return}
  questions=pickQuestions(grade);
  if(questions.length<5){alert("لا توجد خمسة أسئلة كافية لهذا الصف في البنك الحالي.");return}
  index=0;score=0;answers=[];resultSent=false;resultSending=false;renderQuestion();show("quiz");
@@ -436,7 +443,7 @@ function choose(j,btn){
  answers[index]={selected:j,correct};
  if(correct){score++;btn.classList.add("correct");}
  else {btn.classList.add("wrong");}
- [...document.querySelectorAll(".choice")].forEach((b,k)=>{b.disabled=true;if(correct && k===q.c)b.classList.add("correct")});
+ [...document.querySelectorAll(".choice")].forEach((b,k)=>{b.disabled=true;if(k===q.c)b.classList.add("correct")});
  document.getElementById("score").textContent=score;
  const progressDots=document.querySelectorAll("#progress .dot");
  if(progressDots[index]) {
@@ -478,6 +485,28 @@ const rows=await res.json();
 return rows.length?rows[0].is_open===true:null;
 }catch(err){return null;}
 }
+function deviceId(){
+let id=localStorage.getItem("noqat_device_id");
+if(!id){id=(crypto.randomUUID?crypto.randomUUID():"dev-"+Date.now()+"-"+Math.random().toString(16).slice(2));localStorage.setItem("noqat_device_id",id);}
+return id;
+}
+async function countDeviceAttempts(){
+try{
+const res=await supabaseFetch("noqat_results?select=id&device_id=eq."+encodeURIComponent(deviceId()));
+if(!res.ok)return null;
+const rows=await res.json();
+return rows.length;
+}catch(err){return null;}
+}
+async function countAttempts(name,gr){
+try{
+const q="noqat_results?select=id&student=eq."+encodeURIComponent(name)+"&grade=eq."+encodeURIComponent(gr);
+const res=await supabaseFetch(q);
+if(!res.ok)return null;
+const rows=await res.json();
+return rows.length;
+}catch(err){return null;}
+}
 async function sendResultAutomatically(){
 if(resultSent||resultSending)return;
 const status=document.getElementById("sendStatus"),retryBtn=document.getElementById("sendBtn");
@@ -488,9 +517,9 @@ const answerDetails=questions.map((q,i)=>{
 const a=answers[i]||{};
 return {question:q.q,selected:(a.selected===null||a.selected===undefined)?null:q.a[a.selected],correctAnswer:q.a[q.c],correct:a.correct===true,timeout:a.timeout===true};
 });
-const res=await supabaseFetch("noqat_results",{method:"POST",headers:{"Prefer":"return=minimal"},body:JSON.stringify({student:student,grade:grade,score:score,max_score:5,answers:answerDetails})});
+const res=await supabaseFetch("noqat_results",{method:"POST",headers:{"Prefer":"return=minimal"},body:JSON.stringify({student:student,grade:grade,score:score,max_score:5,answers:answerDetails,device_id:deviceId()})});
 if(!res.ok)throw new Error("insert failed "+res.status);
-resultSent=true;
+resultSent=true;localStorage.setItem("noqat_done","1");
 status.textContent="تم إرسال نتيجتك إلى المعلم. ويُحتفظ بأعلى نتيجة حققتها.";
 }catch(err){
 status.textContent="تعذر إرسال النتيجة؛ قد تكون المسابقة أُقفلت أو الاتصال ضعيفًا. اضغط إعادة الإرسال.";
